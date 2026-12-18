@@ -88,12 +88,16 @@ router.get('/api/bestsellers', async (_req, res, next) => {
   try {
     res.setHeader('Cache-Control', 'no-store');
     const [rows] = await pool.query(`
-      SELECT m.*, COALESCE(SUM(si.qty), 0) AS total_sold
+      SELECT m.*, s.total_sold
       FROM menu_items m
-      INNER JOIN sale_items si ON si.item_id = m.id AND si.unit_price > 0
+      INNER JOIN (
+        SELECT item_id, SUM(qty) AS total_sold
+        FROM sale_items
+        WHERE unit_price > 0
+        GROUP BY item_id
+      ) s ON s.item_id = m.id
       WHERE m.is_active = 1
-      GROUP BY m.id
-      ORDER BY total_sold DESC, m.sort_order ASC
+      ORDER BY s.total_sold DESC, m.sort_order ASC
       LIMIT 6
     `);
     if (rows.length >= 3) {

@@ -27,17 +27,21 @@ async function ensureColumn(table, column, definition) {
 
 async function initDatabase() {
   const safeDb = String(DB_CONFIG.database || 'gallory_naic').replace(/[^a-zA-Z0-9_]/g, '');
+  if (!safeDb || ['sys', 'mysql', 'information_schema', 'performance_schema'].includes(safeDb.toLowerCase())) {
+    const err = new Error(`DB_NAME cannot be "${safeDb || '(empty)'}" (system database). Change DB_NAME to "gallory_naic" or "test".`);
+    err.code = 'INVALID_DB_NAME';
+    throw err;
+  }
   let adminConn;
   try {
     adminConn = await mysql.createConnection({
       ...DB_CONFIG,
-      database: safeDb,
-      multipleStatements: true
+      database: safeDb
     });
   } catch (err) {
     if (err && err.code === 'ER_BAD_DB_ERROR') {
       const { database: _omit, ...noDb } = DB_CONFIG;
-      adminConn = await mysql.createConnection({ ...noDb, multipleStatements: true });
+      adminConn = await mysql.createConnection(noDb);
       await adminConn.query(
         `CREATE DATABASE IF NOT EXISTS \`${safeDb}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
       );
@@ -49,7 +53,13 @@ async function initDatabase() {
   const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf8')
     .replace(/CREATE\s+DATABASE[\s\S]*?;\s*/i, '')
     .replace(/USE\s+`?gallory_naic`?\s*;\s*/i, '');
-  await adminConn.query(schemaSql);
+  const statements = schemaSql
+    .split(/;\s*(?:\r?\n|$)/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && !s.startsWith('--'));
+  for (const stmt of statements) {
+    await adminConn.query(stmt);
+  }
   await adminConn.end();
 
   _pool = mysql.createPool({
@@ -98,10 +108,15 @@ async function initDatabase() {
   }
 
   for (const row of INITIAL_MENU) {
+    const imgUrl = `images/menu/${row[0]}.jpg`;
     await pool.query(
-      `INSERT IGNORE INTO menu_items (id, name, category, price, earns_stamp, description, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      row
+      `INSERT IGNORE INTO menu_items (id, name, category, price, earns_stamp, description, image_url, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [row[0], row[1], row[2], row[3], row[4], row[5], imgUrl, row[6]]
+    );
+    await pool.query(
+      "UPDATE menu_items SET image_url = ? WHERE id = ? AND (image_url IS NULL OR image_url = '')",
+      [imgUrl, row[0]]
     );
   }
 

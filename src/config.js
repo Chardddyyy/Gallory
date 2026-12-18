@@ -12,13 +12,15 @@ const SCHEMA_PATH = path.join(ROOT_DIR, 'database', 'schema.sql');
 
 const PORT = Number(process.env.PORT || 3000);
 const DB_CONFIG = {
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: Number(process.env.DB_PORT || 3307),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'gallory_naic',
+  host: String(process.env.DB_HOST || '127.0.0.1').trim(),
+  port: Number(String(process.env.DB_PORT || 3307).trim()),
+  user: String(process.env.DB_USER || 'root').trim(),
+  password: String(process.env.DB_PASSWORD || '').trim(),
+  database: String(process.env.DB_NAME || 'gallory_naic').trim(),
   connectTimeout: 8000,
-  ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {})
+  ...(String(process.env.DB_SSL || '').trim().toLowerCase() === 'true'
+    ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: false } }
+    : {})
 };
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
@@ -92,7 +94,11 @@ const INITIAL_MENU = [
   ['beef-mushroom', 'Beef Mushroom Bowl', 'Mains', 195, 0, 'Steamed rice topped with garlic beef and mushrooms.', 17],
   ['katsu-karekare', 'Crispy Katsu Kare-Kare', 'Mains', 225, 0, 'Pork katsu, peanut sauce, vegetables, bagoong.', 18],
   ['crispy-fries', 'Crispy Fries', 'Snacks', 115, 0, 'Salted fries with ketchup-mayo dip.', 19],
-  ['quesadilla', 'Cheese Quesadilla & Chips', 'Snacks', 165, 0, 'Toasted tortilla, corn chips, salsa, cream dip.', 20]
+  ['quesadilla', 'Cheese Quesadilla & Chips', 'Snacks', 165, 0, 'Toasted tortilla, corn chips, salsa, cream dip.', 20],
+  ['baked-lasagna', 'Baked Lasagna', 'Mains', 215, 0, 'Layered meat sauce, pasta, and melted cheese.', 21],
+  ['katsu-alfredo', 'Katsu Alfredo Pasta', 'Mains', 220, 0, 'Creamy alfredo pasta topped with crispy pork katsu.', 22],
+  ['katsu-curry', 'Katsu Curry Omelette', 'Mains', 225, 0, 'Japanese curry rice with fluffy omelette and katsu.', 23],
+  ['clubhouse-sandwich', 'Clubhouse Sandwich & Fries', 'Snacks', 185, 0, 'Triple-decker toasted sandwich served with fries.', 24]
 ];
 
 const INITIAL_USERS = [

@@ -40,10 +40,16 @@ if (IS_VERCEL) {
     }
     dbInitPromise.then(() => next()).catch((err) => {
       console.error('Vercel DB init error:', err && err.code, err && err.message);
-      if (req.path.startsWith('/api/')) {
-        return res.status(503).json({ ok: false, error: `Database unavailable: ${err.code || err.message}` });
+      let msg = `Database unavailable: ${err.code || err.message}`;
+      if (err && err.code === 'ER_ACCESS_DENIED_ERROR') {
+        msg = 'ER_ACCESS_DENIED_ERROR: Check DB_USER (must include prefix, e.g. 2uY7ubZ2Av8aB9y.root) and DB_PASSWORD (re-generate in TiDB Cloud, no angle brackets) in Vercel Environment Variables, then Redeploy.';
+      } else if (err && err.code === 'INVALID_DB_NAME') {
+        msg = err.message;
       }
-      return res.status(503).type('text/plain').send(`Database unavailable (${err.code || 'connection error'}). Check DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME/DB_SSL in Vercel Environment Variables.`);
+      if (req.path.startsWith('/api/')) {
+        return res.status(503).json({ ok: false, error: msg });
+      }
+      return res.status(503).type('text/plain').send(msg);
     });
   });
 }
