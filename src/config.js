@@ -16,7 +16,8 @@ const DB_CONFIG = {
   port: Number(process.env.DB_PORT || 3307),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'gallory_naic'
+  database: process.env.DB_NAME || 'gallory_naic',
+  ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {})
 };
 
 const COOKIE_NAME = 'gallory_session';

@@ -15,6 +15,7 @@ const superadminRoutes = require('./src/routes/superadmin');
 const piercingRoutes = require('./src/routes/piercing');
 
 const app = express();
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '5mb' }));
 app.use(corsMiddleware);

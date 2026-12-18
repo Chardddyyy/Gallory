@@ -25,19 +25,35 @@ async function ensureColumn(table, column, definition) {
 }
 
 async function initDatabase() {
-  const adminConn = await mysql.createConnection({
-    host: DB_CONFIG.host,
-    port: DB_CONFIG.port,
-    user: DB_CONFIG.user,
-    password: DB_CONFIG.password,
-    multipleStatements: true
-  });
-  const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf8');
+  const safeDb = String(DB_CONFIG.database || 'gallory_naic').replace(/[^a-zA-Z0-9_]/g, '');
+  let adminConn;
+  try {
+    adminConn = await mysql.createConnection({
+      ...DB_CONFIG,
+      database: safeDb,
+      multipleStatements: true
+    });
+  } catch (err) {
+    if (err && err.code === 'ER_BAD_DB_ERROR') {
+      const { database: _omit, ...noDb } = DB_CONFIG;
+      adminConn = await mysql.createConnection({ ...noDb, multipleStatements: true });
+      await adminConn.query(
+        `CREATE DATABASE IF NOT EXISTS \`${safeDb}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      );
+      await adminConn.query(`USE \`${safeDb}\``);
+    } else {
+      throw err;
+    }
+  }
+  const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf8')
+    .replace(/CREATE\s+DATABASE[\s\S]*?;\s*/i, '')
+    .replace(/USE\s+`?gallory_naic`?\s*;\s*/i, '');
   await adminConn.query(schemaSql);
   await adminConn.end();
 
   _pool = mysql.createPool({
     ...DB_CONFIG,
+    database: safeDb,
     waitForConnections: true,
     connectionLimit: 10
   });
