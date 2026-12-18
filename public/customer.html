@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — Gallory Naic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a href="index.html" class="brand" aria-label="Gallory Naic home">
+        <img src="images/gallory-logo.png" alt="gallory" class="brand__logo" width="390" height="190" />
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="customer.html" class="nav-link" data-nav="customer">Customer portal</a>
+      </nav>
+
+      <div class="nav-actions nav-actions--desktop">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle color theme"></button>
+        <div id="nav-session-slot" class="nav-actions"></div>
+      </div>
+
+      <div class="nav-actions nav-actions--mobile">
+        <button type="button" class="icon-btn nav-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
+        <button type="button" id="nav-toggle" class="icon-btn nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="customer.html" class="nav-link">Customer portal</a>
+    <hr class="divider" />
+    <div id="mobile-session-slot"></div>
+  </nav>
+
+  <main id="main-content" class="wrap app-page">
+    <!-- Inline Customer Sign-In Gate -->
+    <section id="cust-gate" class="auth-wrap hidden" style="margin-top:2rem;">
+      <div class="panel stack-lg">
+        <div class="stack-sm">
+          <p class="eyebrow" style="margin:0;">Customer access</p>
+          <h1 class="h2">Sign in required</h1>
+          <p class="help-note">Sign in with your approved customer email and password to view your loyalty card and order ahead.</p>
+        </div>
+        <div class="stack-sm">
+          <a href="login.html" class="btn btn--ui btn--full">Sign in</a>
+          <a href="login.html?mode=register" class="btn btn--ghost btn--ui btn--full">Create account</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Customer Portal -->
+    <div id="cust-app" class="hidden">
+      <div class="app-head">
+        <div>
+          <p class="eyebrow" style="margin-bottom:0.35rem;">Member portal</p>
+          <h1 id="cust-heading" class="h2">Welcome</h1>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Customer sections">
+          <button type="button" role="tab" class="tab-btn is-active" data-ctab="card" aria-selected="true">Loyalty card</button>
+          <button type="button" role="tab" class="tab-btn" data-ctab="order" aria-selected="false">
+            Order ahead <span id="order-tab-count" class="badge hidden">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-ctab="preorders" aria-selected="false">
+            My orders <span id="my-orders-count" class="badge hidden">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-ctab="piercing" aria-selected="false">
+            Calendar <span id="cust-piercing-count" class="badge hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: LOYALTY CARD & VOUCHERS -->
+      <section id="ctab-card" class="stack-lg">
+        <div class="pos-layout">
+          <div class="stack-md">
+            <!-- Voucher balances (1-time claim per card) -->
+            <div class="grid-2">
+              <div id="banner-waffle" class="panel stack-sm">
+                <div class="row-between">
+                  <div>
+                    <p class="mono muted" style="font-size:0.75rem;margin:0;">5th stamp reward · 1× claim</p>
+                    <p class="h3" style="margin:0.15rem 0;">Free waffle</p>
+                    <p id="sub-waffle" class="help-note">Earned on your 5th drink</p>
+                  </div>
+                  <span id="badge-waffle" class="badge" style="width:46px;height:46px;font-size:1.15rem;border-radius:6px;">0</span>
+                </div>
+                <button type="button" id="btn-claim-waffle" class="btn btn--dark btn--ui btn--sm btn--full hidden">Claim Free Waffle</button>
+              </div>
+
+              <div id="banner-drink" class="panel stack-sm">
+                <div class="row-between">
+                  <div>
+                    <p class="mono muted" style="font-size:0.75rem;margin:0;">10th stamp reward · resets card</p>
+                    <p class="h3" style="margin:0.15rem 0;">Free drink</p>
+                    <p id="sub-drink" class="help-note">Earned on your 10th drink</p>
+                  </div>
+                  <span id="badge-drink" class="badge" style="width:46px;height:46px;font-size:1.15rem;border-radius:6px;">0</span>
+                </div>
+                <button type="button" id="btn-claim-drink" class="btn btn--light btn--ui btn--sm btn--full hidden">Claim Free Drink &amp; Start New Card</button>
+              </div>
+            </div>
+
+            <!-- 10-Stamp Card -->
+            <div class="stamp-card" style="border-radius:var(--radius-ui);">
+              <div class="stamp-card__head">
+                <div>
+                  <strong id="card-title" class="h3" style="display:block;">Gallory Stamp Card · #1</strong>
+                  <span class="muted" style="font-size:0.8125rem;">Drinks only · 1-time claim per card (unclaimed rewards expire on reset)</span>
+                </div>
+                <span id="card-code" class="stamp-card__code">GLR-••••-••••</span>
+              </div>
+
+              <div id="card-grid" class="stamp-grid" role="list" aria-label="Ten-stamp loyalty grid"></div>
+
+              <div class="stamp-card__foot">
+                <strong id="card-progress">5 more drinks until your Free waffle</strong>
+                <span class="mono muted">
+                  <strong id="card-ratio" style="color:var(--ink);">0 / 10</strong> stamps ·
+                  <strong id="card-lifetime" style="color:var(--ink);">0</strong> lifetime drinks
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Stamp Activity -->
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="h3">Recent activity</h2>
+              <span class="mono muted" style="font-size:0.75rem;">Auto-synced</span>
+            </div>
+            <div id="card-history" class="stack-sm"></div>
+          </div>
+        </div>
+
+        <!-- Saved Stamp Card Snapshots -->
+        <div id="card-archives-panel" class="panel stack-md hidden">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Saved stamp card snapshots</h2>
+              <p class="help-note">Automatically saved every time you claim a reward or reset your completed card.</p>
+            </div>
+          </div>
+          <div id="card-archives-grid" class="grid-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ORDER AHEAD (PRE-ORDER BEFORE ARRIVING) -->
+      <section id="ctab-order" class="hidden">
+        <div id="store-closed-banner" class="prep-banner prep-banner--overdue hidden" role="status" style="margin-bottom:1.25rem;"></div>
+        <div class="pos-layout">
+          <div class="panel stack-md">
+            <div class="panel-head">
+              <div>
+                <h2 class="h3">Order ahead</h2>
+                <p class="help-note">Tap items to add. Only drinks earn loyalty stamps once completed at the counter.</p>
+              </div>
+            </div>
+
+            <div class="chip-list" id="order-cat-filters" role="group" aria-label="Filter menu">
+              <button type="button" class="chip is-selected" data-cat="All">All</button>
+              <button type="button" class="chip" data-cat="Drinks">Drinks (+1 stamp)</button>
+              <button type="button" class="chip" data-cat="Waffles">Waffles</button>
+              <button type="button" class="chip" data-cat="Mains">Rice meals &amp; mains</button>
+              <button type="button" class="chip" data-cat="Snacks">Snacks</button>
+            </div>
+
+            <div id="order-menu-grid" class="pad-grid"></div>
+          </div>
+
+          <div class="panel pos-cart stack-md">
+            <div class="panel-head">
+              <h2 class="h3">Your order tray</h2>
+              <button type="button" id="order-clear-btn" class="help-note" style="background:none;border:none;text-decoration:underline;cursor:pointer;">Clear</button>
+            </div>
+
+            <div id="order-cart-list" class="cart-list"></div>
+
+            <hr class="divider" style="margin:0.25rem 0;" />
+
+            <div class="field">
+              <label>Order type</label>
+              <div class="tabs" id="order-type-tabs" role="radiogroup" aria-label="Order type" style="width:100%;">
+                <button type="button" role="radio" class="tab-btn is-active" data-otype="pickup" aria-checked="true" style="flex:1;">Pick-up</button>
+                <button type="button" role="radio" class="tab-btn" data-otype="dinein" aria-checked="false" style="flex:1;">Dine-in</button>
+              </div>
+            </div>
+
+            <div id="order-guests-wrap" class="field hidden">
+              <div class="row-between">
+                <label for="order-guests">Chairs to reserve</label>
+                <span id="order-seats-avail" class="mono muted" style="font-size:0.75rem;">24 available</span>
+              </div>
+              <select id="order-guests" class="select">
+                <option value="1" selected>1 chair (1 guest)</option>
+                <option value="2">2 chairs (2 guests)</option>
+                <option value="3">3 chairs (3 guests)</option>
+                <option value="4">4 chairs (4 guests)</option>
+                <option value="5">5 chairs (5 guests)</option>
+                <option value="6">6 chairs (6 guests)</option>
+                <option value="7">7 chairs (7 guests)</option>
+                <option value="8">8 chairs (8 guests)</option>
+              </select>
+              <p class="help-note">Your chair(s) are automatically assigned when you place the order and held until completion.</p>
+            </div>
+
+            <div class="field">
+              <label id="order-pickup-label" for="order-pickup">Preferred pick-up time</label>
+              <input type="time" id="order-pickup" class="input" required />
+              <p class="help-note">Choose any time you prefer (store hours: 8:00 AM to 9:00 PM).</p>
+            </div>
+
+            <div class="field">
+              <label for="order-note">Note for barista (optional)</label>
+              <textarea id="order-note" class="textarea" placeholder="e.g. Less ice, less sweet, separate sauce"></textarea>
+            </div>
+
+            <div class="field">
+              <label>Payment method</label>
+              <div class="tabs" id="order-pay-tabs" role="radiogroup" aria-label="Payment method" style="width:100%;">
+                <button type="button" role="radio" class="tab-btn is-active" data-opay="pickup" aria-checked="true" style="flex:1;">Pay upon pick-up</button>
+                <button type="button" role="radio" class="tab-btn" data-opay="gcash" aria-checked="false" style="flex:1;">GCash</button>
+              </div>
+            </div>
+
+            <div id="order-gcash-box" class="panel panel--alt stack-sm hidden" style="padding:0.9rem;">
+              <p class="mono" style="font-size:0.75rem;font-weight:600;margin:0;">GCash advance payment</p>
+              <p class="help-note">Send your exact order total to <strong>Gallory Naic</strong> via GCash, then upload your payment screenshot below so staff can verify it.</p>
+              <div class="field">
+                <label for="order-gcash-ref" style="font-size:0.8125rem;">Reference number (optional)</label>
+                <input type="text" id="order-gcash-ref" class="input" style="min-height:38px;font-size:0.875rem;" placeholder="e.g. 1024 8839 2019" />
+              </div>
+              <div class="field">
+                <label for="order-gcash-proof" style="font-size:0.8125rem;">Payment screenshot (required)</label>
+                <input type="file" id="order-gcash-proof" accept="image/*" class="input" style="min-height:38px;padding:0.35rem;font-size:0.8125rem;" />
+                <div id="order-proof-preview" class="hidden" style="margin-top:0.35rem;border:1px solid var(--hairline);border-radius:4px;overflow:hidden;max-height:180px;"></div>
+              </div>
+            </div>
+
+            <!-- Optional Voucher Request -->
+            <div id="order-voucher-box" class="panel panel--alt stack-sm hidden" style="padding:0.85rem;">
+              <p class="mono" style="font-size:0.75rem;font-weight:600;margin:0;">Apply a reward voucher at pickup</p>
+              <label id="req-waffle-wrap" class="row-wrap hidden" style="font-size:0.875rem;cursor:pointer;">
+                <input type="checkbox" id="req-waffle" />
+                <span>Redeem 1 Free Waffle (<span id="req-waffle-avail">0</span> available)</span>
+              </label>
+              <label id="req-drink-wrap" class="row-wrap hidden" style="font-size:0.875rem;cursor:pointer;">
+                <input type="checkbox" id="req-drink" />
+                <span>Redeem 1 Free Drink (<span id="req-drink-avail">0</span> available)</span>
+              </label>
+            </div>
+
+            <div>
+              <div class="summary-row">
+                <span class="muted">Drinks (earn stamps)</span>
+                <span id="order-drink-count" class="mono">0</span>
+              </div>
+              <div class="summary-row">
+                <span class="muted">Food items (no stamp)</span>
+                <span id="order-food-count" class="mono">0</span>
+              </div>
+              <div class="summary-row">
+                <span class="muted">Stamps upon completion</span>
+                <span id="order-stamps-est" class="mono" style="color:var(--accent);font-weight:600;">+0</span>
+              </div>
+              <div class="summary-row summary-row--total">
+                <span>Estimated total</span>
+                <span id="order-total" class="mono">₱0</span>
+              </div>
+              <p id="order-pay-hint" class="help-note" style="margin-top:0.35rem;">Pay at the counter when you arrive. Stamps are added once the cashier completes your order.</p>
+            </div>
+
+            <button type="button" id="order-submit-btn" class="btn btn--ui btn--full">Place pre-order</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MY PRE-ORDERS -->
+      <section id="ctab-preorders" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="h3">My pre-orders</h2>
+            <span class="mono muted" style="font-size:0.75rem;">Live status</span>
+          </div>
+          <div id="my-orders-list" class="stack-md"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PIERCING SCHEDULE & REQUESTS -->
+      <section id="ctab-piercing" class="hidden stack-lg">
+        <div class="cal-layout">
+          <div class="panel">
+            <div class="cal-head">
+              <div>
+                <h2 class="h3" style="margin:0;">Piercing &amp; store calendar</h2>
+                <p id="c-prc-month-label" class="mono muted" style="font-size:0.75rem;margin:0.15rem 0 0;">Loading...</p>
+              </div>
+              <div class="row-wrap">
+                <button type="button" id="c-prc-prev" class="btn btn--ghost btn--ui btn--sm">Prev</button>
+                <button type="button" id="c-prc-next" class="btn btn--ghost btn--ui btn--sm">Next</button>
+              </div>
+            </div>
+            <div id="c-prc-calendar"></div>
+            <div class="cal-legend">
+              <span><span class="cal-tag cal-tag--ok">Booked</span> Approved</span>
+              <span><span class="cal-tag cal-tag--warn">Pending</span> Requested</span>
+              <span><span class="cal-tag cal-tag--closed">No piercing</span> Store open</span>
+              <span><span class="cal-tag cal-tag--store-closed">Store closed</span> Whole store closed</span>
+              <span>Unmarked dates are open by default</span>
+            </div>
+          </div>
+
+          <div class="panel stack-md">
+            <div>
+              <h2 class="h3" style="margin:0;">Request a piercing schedule</h2>
+              <p class="help-note">Pick an open date on the calendar. Your request goes to the Super Admin for approval.</p>
+            </div>
+            <div id="c-prc-day-info" class="panel panel--alt help-note" style="padding:0.75rem;">
+              Select a date on the calendar to see schedule hours and request a slot.
+            </div>
+            <form id="c-prc-form" class="stack-md">
+              <div class="field">
+                <label for="c-prc-date">Selected date</label>
+                <input type="text" id="c-prc-date" class="input" placeholder="Click an open date" readonly required />
+              </div>
+              <div class="field">
+                <label for="c-prc-time">Preferred time</label>
+                <input type="time" id="c-prc-time" class="input" value="14:00" required />
+              </div>
+              <div class="field">
+                <label for="c-prc-placement">Piercing placement</label>
+                <select id="c-prc-placement" class="select" required>
+                  <option value="Earlobe">Earlobe</option>
+                  <option value="Helix">Helix</option>
+                  <option value="Tragus">Tragus</option>
+                  <option value="Conch">Conch</option>
+                  <option value="Flat">Flat</option>
+                  <option value="Nostril">Nostril</option>
+                  <option value="Septum">Septum</option>
+                  <option value="Eyebrow">Eyebrow</option>
+                  <option value="Lip">Lip</option>
+                  <option value="Other (specify in note)">Other (specify in note)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="c-prc-note">Notes (optional)</label>
+                <input type="text" id="c-prc-note" class="input" maxlength="255" placeholder="e.g. Both ears, first piercing, contact number" />
+              </div>
+              <button type="submit" id="c-prc-submit" class="btn btn--ui btn--full">Send schedule request</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="h3">My piercing requests</h2>
+            <span class="mono muted" style="font-size:0.75rem;">Approval status</span>
+          </div>
+          <div id="c-prc-list" class="stack-md"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Claimed Reward Snapshot Modal -->
+  <div id="claim-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="claim-title">
+    <div class="modal-card stack-md">
+      <div class="row-between">
+        <div>
+          <p class="eyebrow" style="margin:0;">Reward claimed</p>
+          <h2 id="claim-title" class="h3">Free Waffle</h2>
+        </div>
+        <span id="claim-code" class="stamp-card__code">CLM-0000</span>
+      </div>
+      <p id="claim-note" class="help-note">Show this one-time claim code and saved card image at the counter.</p>
+      <div id="claim-img-wrap" style="border:1px solid var(--hairline);overflow:hidden;border-radius:6px;"></div>
+      <div class="row-wrap">
+        <a id="claim-download" href="#" download="gallory-stamp-card.png" class="btn btn--dark btn--ui btn--full">Download card picture</a>
+        <button type="button" id="claim-close" class="btn btn--ghost btn--ui btn--full">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="js/customer.js"></script>
+</body>
+</html>

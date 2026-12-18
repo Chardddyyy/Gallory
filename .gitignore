@@ -1,0 +1,9 @@
+node_modules/
+.env
+.DS_Store
+.taste-skill/
+www/
+dist/
+android/
+public/images/proofs/
+public/images/cards/

@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallory — Specialty Coffee &amp; Digital Stamp Card</title>
+
+  <!-- Google Fonts: Fraunces (Editorial Serif), Plus Jakarta Sans (UI/Body), JetBrains Mono (Codes/Prices) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ground: '#F6F2EB',
+            surface: '#FFFFFF',
+            'surface-alt': '#EFE9DF',
+            espresso: '#1C1714',
+            roast: '#5F544C',
+            amber: '#9E512B',
+            'amber-dark': '#803F1F',
+            hairline: '#E2D9CC'
+          },
+          fontFamily: {
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          maxWidth: {
+            site: '1120px'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #F6F2EB;
+      color: #1C1714;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    *:focus-visible {
+      outline: 2px solid #9E512B;
+      outline-offset: 2px;
+    }
+
+    .tap-target {
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-ground text-espresso selection:bg-amber selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-ground border-b border-hairline">
+    <div class="max-w-site mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button
+        type="button"
+        id="nav-brand-btn"
+        class="font-serif text-2xl font-semibold tracking-tight text-espresso hover:text-amber transition-colors tap-target flex items-center rounded-lg px-1"
+        aria-label="Gallory Home"
+      >
+        Gallory
+      </button>
+
+      <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2">
+        <button
+          type="button"
+          data-view="home"
+          class="nav-tab tap-target px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          Home
+        </button>
+        <button
+          type="button"
+          data-view="card"
+          class="nav-tab tap-target px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          My Card
+        </button>
+        <button
+          type="button"
+          data-view="pos"
+          class="nav-tab tap-target px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          Barista POS
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Inline Toast Notification Container (replaces alert/confirm) -->
+  <div
+    id="toast-container"
+    aria-live="polite"
+    class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 pointer-events-none flex flex-col gap-2"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOME                                                        -->
+    <!-- =================================================================== -->
+    <section id="view-home" class="view-section">
+      <!-- Hero Section -->
+      <div class="max-w-site mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-6 space-y-6">
+            <p class="font-mono text-xs uppercase tracking-widest text-amber font-semibold">
+              Specialty Coffee &middot; Naic, Cavite
+            </p>
+            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-espresso">
+              Craft espresso, warm waffles, and a stamp card on your phone.
+            </h1>
+            <p class="text-base sm:text-lg text-roast leading-relaxed max-w-xl">
+              10 stamps per card: free waffle on your 5th drink, free drink on your 10th.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button
+                type="button"
+                data-goto="card"
+                class="tap-target w-full sm:w-auto px-6 py-3 rounded-lg bg-amber hover:bg-amber-dark text-white font-semibold text-sm transition-colors text-center"
+              >
+                Open My Card
+              </button>
+              <button
+                type="button"
+                data-goto="pos"
+                class="tap-target w-full sm:w-auto px-6 py-3 rounded-lg bg-surface hover:bg-surface-alt text-espresso border border-hairline font-semibold text-sm transition-colors text-center"
+              >
+                Open Barista POS
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Visual: Live Preview of 10-Stamp Gallory Card (5x2 Grid) -->
+          <div class="lg:col-span-6">
+            <div class="bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-5">
+              <div class="flex items-start justify-between border-b border-hairline pb-4">
+                <div>
+                  <span class="font-serif text-xl font-semibold text-espresso block">Gallory</span>
+                  <span class="font-mono text-xs text-roast uppercase tracking-wider">10-Stamp Digital Card</span>
+                </div>
+                <span class="font-mono text-xs bg-surface-alt text-espresso px-2.5 py-1 rounded-lg border border-hairline">
+                  GLR-1025
+                </span>
+              </div>
+
+              <!-- 5x2 Stamp Preview Grid -->
+              <div id="home-preview-grid" class="grid grid-cols-5 gap-2 sm:gap-2.5" aria-hidden="true">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-hairline text-xs">
+                <span class="font-medium text-espresso">5th · Free Waffle</span>
+                <span class="font-mono text-amber font-semibold">10th · Free Drink</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signature 8-Drink Menu -->
+      <div class="border-t border-hairline bg-surface">
+        <div class="max-w-site mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-amber font-semibold mb-2">
+                Counter Menu
+              </p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-espresso">
+                Signature Drinks
+              </h2>
+            </div>
+            <p class="text-sm text-roast">
+              Every handcrafted cup earns 1 stamp toward your waffle and drink rewards.
+            </p>
+          </div>
+
+          <div id="home-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Populated from MENU_ITEMS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Visit / Hours Section -->
+      <div class="border-t border-hairline bg-ground">
+        <div class="max-w-site mx-auto px-4 sm:px-6 py-10 sm:py-12">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div class="bg-surface border border-hairline rounded-xl p-5">
+              <p class="font-mono text-xs uppercase tracking-widest text-roast mb-1.5">Location</p>
+              <p class="font-serif text-lg font-semibold text-espresso">Poblacion District, Naic, Cavite</p>
+            </div>
+            <div class="bg-surface border border-hairline rounded-xl p-5">
+              <p class="font-mono text-xs uppercase tracking-widest text-roast mb-1.5">Hours</p>
+              <p class="font-serif text-lg font-semibold text-espresso">Daily, 7:00 AM – 8:00 PM</p>
+            </div>
+            <div class="bg-surface border border-hairline rounded-xl p-5">
+              <p class="font-mono text-xs uppercase tracking-widest text-roast mb-1.5">Contact</p>
+              <p class="font-mono text-base font-medium text-espresso break-all">hello@gallory.example</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: MY CARD (CUSTOMER VIEW)                                     -->
+    <!-- =================================================================== -->
+    <section id="view-card" class="view-section hidden">
+      <div class="max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- Sign-In Form -->
+        <div id="card-login-panel" class="bg-surface border border-hairline rounded-xl p-6 sm:p-8 space-y-6">
+          <div class="space-y-2">
+            <p class="font-mono text-xs uppercase tracking-widest text-amber font-semibold">
+              Member Card
+            </p>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-espresso">
+              Open your Gallory Stamp Card
+            </h1>
+            <p class="text-sm text-roast leading-relaxed">
+              Enter the name you give at the counter. Your 10-stamp card updates automatically as drinks are rung up at the Barista POS.
+            </p>
+          </div>
+
+          <form id="customer-login-form" class="space-y-4" novalidate>
+            <div>
+              <label for="customer-name-input" class="block text-sm font-medium text-espresso mb-1.5">
+                Customer Name
+              </label>
+              <input
+                type="text"
+                id="customer-name-input"
+                autocomplete="name"
+                placeholder="e.g. Marco Reyes"
+                required
+                class="tap-target w-full px-4 py-3 rounded-lg bg-ground border border-hairline text-espresso placeholder:text-roast/60 text-base"
+              />
+              <p id="customer-login-error" class="hidden mt-1.5 text-xs text-amber font-medium"></p>
+            </div>
+            <button
+              type="submit"
+              class="tap-target w-full px-6 py-3 rounded-lg bg-amber hover:bg-amber-dark text-white font-semibold text-sm transition-colors"
+            >
+              View My Loyalty Card
+            </button>
+          </form>
+        </div>
+
+        <!-- Logged-In Card Dashboard -->
+        <div id="card-dashboard-panel" class="hidden space-y-5">
+          <!-- Member Header + Switch/Logout -->
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="font-mono text-xs uppercase tracking-widest text-roast">Signed In As</p>
+              <h1 id="card-customer-name" class="font-serif text-2xl font-semibold text-espresso truncate"></h1>
+            </div>
+            <button
+              type="button"
+              id="customer-signout-btn"
+              class="tap-target shrink-0 px-4 py-2 rounded-lg bg-surface hover:bg-surface-alt text-espresso border border-hairline text-sm font-medium transition-colors"
+            >
+              Switch Account
+            </button>
+          </div>
+
+          <!-- Dedicated Reward Status Banners (Waffle & Drink) -->
+          <div id="card-rewards-banners" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Free Waffle Banner -->
+            <div
+              id="card-waffle-banner"
+              class="rounded-xl border border-hairline bg-surface p-4 flex items-center justify-between gap-3"
+            >
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-wider text-roast">5th Stamp Reward</p>
+                <p id="card-waffle-label" class="font-serif text-base font-semibold text-espresso mt-0.5">
+                  Free Waffles
+                </p>
+                <p id="card-waffle-sub" class="text-xs text-roast mt-0.5">None ready yet</p>
+              </div>
+              <div
+                id="card-waffle-badge"
+                class="shrink-0 w-11 h-11 rounded-lg bg-surface-alt text-roast font-mono text-lg font-semibold flex items-center justify-center border border-hairline"
+              >
+                0
+              </div>
+            </div>
+
+            <!-- Free Drink Banner -->
+            <div
+              id="card-drink-banner"
+              class="rounded-xl border border-hairline bg-surface p-4 flex items-center justify-between gap-3"
+            >
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-wider text-roast">10th Stamp Reward</p>
+                <p id="card-drink-label" class="font-serif text-base font-semibold text-espresso mt-0.5">
+                  Free Drinks
+                </p>
+                <p id="card-drink-sub" class="text-xs text-roast mt-0.5">None ready yet</p>
+              </div>
+              <div
+                id="card-drink-badge"
+                class="shrink-0 w-11 h-11 rounded-lg bg-surface-alt text-roast font-mono text-lg font-semibold flex items-center justify-center border border-hairline"
+              >
+                0
+              </div>
+            </div>
+          </div>
+
+          <!-- 10-Stamp Digital Card (5x2 Grid) -->
+          <div class="bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-start justify-between border-b border-hairline pb-4">
+              <div>
+                <span class="font-serif text-xl font-semibold text-espresso block">Gallory Stamp Card</span>
+                <span class="text-xs text-roast">5th: Free Waffle &middot; 10th: Free Drink</span>
+              </div>
+              <span
+                id="card-member-code"
+                class="font-mono text-xs bg-surface-alt text-espresso px-2.5 py-1 rounded-lg border border-hairline"
+              >
+                GLR-0000
+              </span>
+            </div>
+
+            <!-- 5x2 Grid -->
+            <div
+              id="card-stamp-grid"
+              class="grid grid-cols-5 gap-2 sm:gap-2.5"
+              role="list"
+              aria-label="10-stamp loyalty grid"
+            >
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Dynamic Progress Line -->
+            <div class="pt-4 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p id="card-progress-text" class="text-sm font-semibold text-espresso">
+                5 more drinks until your Free Waffle
+              </p>
+              <p class="font-mono text-xs text-roast">
+                <span id="card-stamp-ratio" class="text-espresso font-semibold">0 / 10</span> stamps &middot;
+                <span id="card-lifetime-count" class="text-espresso font-semibold">0</span> total
+              </p>
+            </div>
+          </div>
+
+          <!-- Recent Activity Log -->
+          <div class="bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-serif text-lg font-semibold text-espresso">Recent Activity</h2>
+              <span class="font-mono text-xs text-roast">Auto-Synced</span>
+            </div>
+            <div id="card-history-list" class="divide-y divide-hairline">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: BARISTA POS (SELLER VIEW)                                   -->
+    <!-- =================================================================== -->
+    <section id="view-pos" class="view-section hidden">
+      <div class="max-w-site mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+
+        <!-- POS Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-hairline pb-5">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-amber font-semibold mb-1">
+              Counter Terminal
+            </p>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-espresso">
+              Barista POS &amp; Stamp Counter
+            </h1>
+          </div>
+          <p class="font-mono text-xs text-roast">
+            5th Stamp = Free Waffle &middot; 10th Stamp = Free Drink
+          </p>
+        </div>
+
+        <!-- Main POS Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column (7 cols): Customer Lookup + Drink Menu Pad -->
+          <div class="lg:col-span-7 space-y-6">
+
+            <!-- Step 1: Customer Lookup & Live Status -->
+            <div class="bg-surface border border-hairline rounded-xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <label for="pos-customer-input" class="text-sm font-semibold text-espresso">
+                  1. Customer Lookup
+                </label>
+                <button
+                  type="button"
+                  id="pos-clear-customer-btn"
+                  class="hidden text-xs font-medium text-roast hover:text-espresso underline"
+                >
+                  Clear
+                </button>
+              </div>
+
+              <input
+                type="text"
+                id="pos-customer-input"
+                autocomplete="off"
+                placeholder="Type customer name (e.g. Marco Reyes)"
+                class="tap-target w-full px-4 py-3 rounded-lg bg-ground border border-hairline text-espresso placeholder:text-roast/60 text-base"
+              />
+
+              <!-- Quick-Select Chips for Existing Customers -->
+              <div id="pos-customer-chips-wrap" class="hidden space-y-2">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-roast">Existing Customers</p>
+                <div id="pos-customer-chips" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Live Customer Card Status & Separate Redemption Buttons -->
+              <div
+                id="pos-customer-status"
+                class="hidden rounded-xl bg-ground border border-hairline p-4 space-y-4"
+              >
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p id="pos-status-name" class="text-base font-semibold text-espresso"></p>
+                    <p id="pos-status-sub" class="font-mono text-xs text-roast mt-0.5"></p>
+                  </div>
+                  <span
+                    id="pos-status-stamps-pill"
+                    class="self-start sm:self-auto font-mono text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-hairline text-espresso"
+                  >
+                    0 / 10 stamps
+                  </span>
+                </div>
+
+                <!-- Reward Balances + One-Tap Redemption Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-hairline">
+                  <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-roast">Free Waffles Available</span>
+                      <span id="pos-status-waffles" class="font-mono font-semibold text-espresso">0</span>
+                    </div>
+                    <button
+                      type="button"
+                      id="pos-redeem-waffle-btn"
+                      disabled
+                      class="tap-target w-full px-3 py-2.5 rounded-lg bg-espresso hover:bg-roast disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors"
+                    >
+                      Redeem Free Waffle
+                    </button>
+                  </div>
+
+                  <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-roast">Free Drinks Available</span>
+                      <span id="pos-status-drinks" class="font-mono font-semibold text-espresso">0</span>
+                    </div>
+                    <button
+                      type="button"
+                      id="pos-redeem-drink-btn"
+                      disabled
+                      class="tap-target w-full px-3 py-2.5 rounded-lg bg-amber hover:bg-amber-dark disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors"
+                    >
+                      Redeem Free Drink
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: 8-Drink Menu Pad -->
+            <div class="bg-surface border border-hairline rounded-xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-espresso">2. Tap Drinks to Add</h2>
+                <span class="font-mono text-xs text-roast">8 items</span>
+              </div>
+              <div id="pos-menu-pad" class="grid grid-cols-2 gap-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (5 cols): Order Cart -->
+          <div class="lg:col-span-5 bg-surface border border-hairline rounded-xl p-5 space-y-5 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between border-b border-hairline pb-3">
+              <h2 class="font-serif text-lg font-semibold text-espresso">Current Order</h2>
+              <button
+                type="button"
+                id="pos-clear-cart-btn"
+                class="text-xs font-medium text-roast hover:text-espresso underline"
+              >
+                Clear Cart
+              </button>
+            </div>
+
+            <div id="pos-cart-items" class="space-y-3 min-h-[120px]">
+              <p class="text-sm text-roast py-6 text-center">
+                Tap drinks on the menu pad to build an order.
+              </p>
+            </div>
+
+            <!-- Stamp Preview & Order Total -->
+            <div class="border-t border-hairline pt-4 space-y-2 text-sm">
+              <div class="flex items-center justify-between text-roast">
+                <span>Stamps to Add</span>
+                <span id="pos-cart-stamps" class="font-mono font-semibold text-espresso">+0</span>
+              </div>
+              <div id="pos-cart-preview-row" class="hidden flex items-center justify-between text-xs text-amber font-medium">
+                <span>Milestone Preview</span>
+                <span id="pos-cart-preview-text" class="font-mono"></span>
+              </div>
+              <div class="flex items-center justify-between text-base font-semibold text-espresso pt-1">
+                <span>Order Total</span>
+                <span id="pos-cart-total" class="font-mono">₱0</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="pos-complete-order-btn"
+              class="tap-target w-full px-5 py-3.5 rounded-lg bg-amber hover:bg-amber-dark text-white font-semibold text-sm transition-colors"
+            >
+              Complete Order &amp; Stamp Card
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Counter Activity -->
+        <div class="bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-lg font-semibold text-espresso">Recent Counter Activity</h2>
+            <span id="pos-activity-count" class="font-mono text-xs text-roast">0 entries</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-hairline text-xs font-mono uppercase text-roast">
+                  <th class="py-2.5 pr-4 font-medium">Customer</th>
+                  <th class="py-2.5 pr-4 font-medium">Details</th>
+                  <th class="py-2.5 pr-4 font-medium">Card Update</th>
+                  <th class="py-2.5 pr-4 font-medium">Total</th>
+                  <th class="py-2.5 font-medium text-right">Time</th>
+                </tr>
+              </thead>
+              <tbody id="pos-activity-tbody" class="divide-y divide-hairline">
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-roast text-sm">
+                    No counter activity recorded yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-hairline bg-ground py-6">
+    <div class="max-w-site mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-roast">
+      <span class="font-serif text-sm font-semibold text-espresso">Gallory</span>
+      <span>Poblacion District, Naic, Cavite &middot; hello@gallory.example</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (10-STAMP ENGINE + LOCALSTORAGE CROSS-TAB SYNC)     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. CONSTANTS & STORAGE KEYS
+      // =======================================================================
+      const STORAGE_KEYS = {
+        CUSTOMERS: 'gallory_v2_customers',
+        ORDERS: 'gallory_v2_orders',
+        ACTIVE_CUSTOMER: 'gallory_v2_active_customer'
+      };
+
+      const MENU_ITEMS = [
+        { id: 'espresso', name: 'Espresso', price: 110, desc: 'Double-shot house roast with rich crema.' },
+        { id: 'americano', name: 'Americano', price: 130, desc: 'Double espresso lengthened with filtered water.' },
+        { id: 'caffe-latte', name: 'Caffe Latte', price: 150, desc: 'Velvety steamed milk over balanced espresso.' },
+        { id: 'spanish-latte', name: 'Spanish Latte', price: 165, desc: 'Espresso textured with milk and condensed milk.' },
+        { id: 'matcha-latte', name: 'Matcha Latte', price: 175, desc: 'Ceremonial Uji matcha whisked with milk.' },
+        { id: 'cold-brew', name: 'Cold Brew', price: 145, desc: '18-hour slow-steeped single-origin concentrate.' },
+        { id: 'oat-flat-white', name: 'Oat Flat White', price: 170, desc: 'Ristretto shots paired with micro-foamed oat milk.' },
+        { id: 'caramel-macchiato', name: 'Caramel Macchiato', price: 175, desc: 'Steamed milk marked with espresso and house caramel.' }
+      ];
+
+      // Inline SVG icons for stamped slots
+      const ICON_CUP = `
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+          <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+          <line x1="6" y1="2" x2="6" y2="4"/>
+          <line x1="10" y1="2" x2="10" y2="4"/>
+          <line x1="14" y1="2" x2="14" y2="4"/>
+        </svg>
+      `;
+
+      const ICON_WAFFLE = `
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"/>
+          <line x1="9" y1="3" x2="9" y2="21"/>
+          <line x1="15" y1="3" x2="15" y2="21"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="3" y1="15" x2="21" y2="15"/>
+        </svg>
+      `;
+
+      // =======================================================================
+      // 2. PURE LOYALTY MATH & SELF-CHECK ASSERTIONS
+      // =======================================================================
+
+      /**
+       * Pure helper function that steps through each added drink so multi-drink
+       * orders accurately award every 5th-stamp Free Waffle and every 10th-stamp
+       * Free Drink, cleanly resetting/rolling over at 10.
+       *
+       * @param {number} currentStamps - Current stamps on card (0..9)
+       * @param {number} addedDrinks - Number of drinks purchased in this order
+       * @returns {{ stamps: number, wafflesEarned: number, drinksEarned: number }}
+       */
+      function applyStamps(currentStamps, addedDrinks) {
+        let stamps = Math.max(0, Math.floor(Number(currentStamps) || 0)) % 10;
+        const count = Math.max(0, Math.floor(Number(addedDrinks) || 0));
+        let wafflesEarned = 0;
+        let drinksEarned = 0;
+
+        for (let i = 0; i < count; i++) {
+          stamps += 1;
+          if (stamps === 5) {
+            wafflesEarned += 1;
+          } else if (stamps === 10) {
+            drinksEarned += 1;
+            stamps = 0;
+          }
+        }
+
+        return { stamps, wafflesEarned, drinksEarned };
+      }
+
+      // Lightweight console.assert self-check on load
+      (function runSelfChecks() {
+        const c1 = applyStamps(4, 1);
+        console.assert(
+          c1.stamps === 5 && c1.wafflesEarned === 1 && c1.drinksEarned === 0,
+          'applyStamps(4, 1) failed:', c1
+        );
+
+        const c2 = applyStamps(4, 6);
+        console.assert(
+          c2.stamps === 0 && c2.wafflesEarned === 1 && c2.drinksEarned === 1,
+          'applyStamps(4, 6) failed:', c2
+        );
+
+        const c3 = applyStamps(9, 2);
+        console.assert(
+          c3.stamps === 1 && c3.wafflesEarned === 0 && c3.drinksEarned === 1,
+          'applyStamps(9, 2) failed:', c3
+        );
+
+        const c4 = applyStamps(0, 12);
+        console.assert(
+          c4.stamps === 2 && c4.wafflesEarned === 1 && c4.drinksEarned === 1,
+          'applyStamps(0, 12) failed:', c4
+        );
+      })();
+
+      function normalizeCustomerKey(name) {
+        return String(name || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .replace(/[^a-z0-9 ]/g, '')
+          .replace(/\s+/g, '-');
+      }
+
+      function generateMemberCode(key) {
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+          hash = (hash * 31 + key.charCodeAt(i)) % 10000;
+        }
+        return `GLR-${String(Math.abs(hash)).padStart(4, '0')}`;
+      }
+
+      function formatPeso(amount) {
+        return `₱${Number(amount || 0).toLocaleString('en-PH')}`;
+      }
+
+      function formatTime(isoString) {
+        try {
+          return new Date(isoString).toLocaleString('en-PH', {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit'
+          });
+        } catch {
+          return '';
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =======================================================================
+      // 3. LOCALSTORAGE PERSISTENCE LAYER
+      // =======================================================================
+      function readCustomers() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.CUSTOMERS);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function writeCustomers(customersObj) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customersObj));
+        } catch (err) {
+          console.error('Failed to save customers to localStorage:', err);
+        }
+      }
+
+      function readOrders() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.ORDERS);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeOrders(ordersArr) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(ordersArr.slice(0, 30)));
+        } catch (err) {
+          console.error('Failed to save orders to localStorage:', err);
+        }
+      }
+
+      function readActiveCustomerName() {
+        try {
+          return (localStorage.getItem(STORAGE_KEYS.ACTIVE_CUSTOMER) || '').trim();
+        } catch {
+          return '';
+        }
+      }
+
+      function writeActiveCustomerName(name) {
+        try {
+          if (name) {
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_CUSTOMER, name.trim());
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.ACTIVE_CUSTOMER);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      // =======================================================================
+      // 4. APPLICATION STATE
+      // =======================================================================
+      const state = {
+        activeView: 'home',
+        loggedInName: readActiveCustomerName(),
+        posCustomerInput: '',
+        posCart: new Map() // drinkId -> qty
+      };
+
+      // =======================================================================
+      // 5. UI HELPERS (TOASTS, NAVIGATION, STAMP GRID RENDERER)
+      // =======================================================================
+      function showToast(message, isError = false) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `${
+          isError ? 'bg-amber text-white' : 'bg-espresso text-white'
+        } pointer-events-auto rounded-lg px-4 py-3 text-sm font-medium border border-espresso/15`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+      }
+
+      function setActiveView(viewName) {
+        state.activeView = viewName;
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+        });
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isCurrent = btn.dataset.view === viewName;
+          btn.classList.toggle('bg-espresso', isCurrent);
+          btn.classList.toggle('text-white', isCurrent);
+          btn.classList.toggle('text-roast', !isCurrent);
+          btn.classList.toggle('hover:bg-surface-alt', !isCurrent);
+          btn.classList.toggle('hover:text-espresso', !isCurrent);
+          btn.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+        });
+
+        // Refresh data when switching views
+        if (viewName === 'card') renderCustomerCard();
+        if (viewName === 'pos') {
+          renderPosCustomerChips();
+          renderPosCustomerStatus();
+          renderPosCart();
+          renderPosActivity();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      /**
+       * Renders a 10-stamp 5x2 grid with distinct milestone markers on #5 (Free Waffle)
+       * and #10 (Free Drink).
+       */
+      function buildStampGridHtml(currentStamps) {
+        let html = '';
+        for (let slot = 1; slot <= 10; slot++) {
+          const isStamped = slot <= currentStamps;
+          const isWaffleMilestone = slot === 5;
+          const isDrinkMilestone = slot === 10;
+
+          if (isStamped) {
+            const bgClass = isWaffleMilestone || isDrinkMilestone
+              ? 'bg-espresso text-white border-espresso'
+              : 'bg-amber text-white border-amber';
+            const badgeText = isWaffleMilestone ? 'Waffle' : isDrinkMilestone ? 'Drink' : '';
+            html += `
+              <div role="listitem" aria-label="Stamp ${slot} earned" class="rounded-lg border ${bgClass} py-2.5 px-1 flex flex-col items-center justify-center gap-1 min-h-[64px]">
+                ${isWaffleMilestone ? ICON_WAFFLE : ICON_CUP}
+                ${badgeText
+                  ? `<span class="font-mono text-[10px] font-semibold leading-none">${badgeText}</span>`
+                  : `<span class="font-mono text-[10px] opacity-85 leading-none">#${slot}</span>`
+                }
+              </div>
+            `;
+          } else if (isWaffleMilestone) {
+            html += `
+              <div role="listitem" aria-label="Stamp 5 milestone: Free Waffle" class="rounded-lg border border-amber bg-surface-alt text-espresso py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-center min-h-[64px]">
+                <span class="font-mono text-[11px] font-semibold text-amber leading-none">5th</span>
+                <span class="text-[10px] font-semibold leading-tight text-espresso">Free Waffle</span>
+              </div>
+            `;
+          } else if (isDrinkMilestone) {
+            html += `
+              <div role="listitem" aria-label="Stamp 10 milestone: Free Drink" class="rounded-lg border border-espresso bg-surface-alt text-espresso py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-center min-h-[64px]">
+                <span class="font-mono text-[11px] font-semibold text-espresso leading-none">10th</span>
+                <span class="text-[10px] font-semibold leading-tight text-espresso">Free Drink</span>
+              </div>
+            `;
+          } else {
+            html += `
+              <div role="listitem" aria-label="Stamp ${slot} empty" class="rounded-lg border border-hairline bg-ground text-roast py-2.5 px-1 flex items-center justify-center font-mono text-sm min-h-[64px]">
+                ${slot}
+              </div>
+            `;
+          }
+        }
+        return html;
+      }
+
+      // =======================================================================
+      // 6. HOME VIEW RENDERERS
+      // =======================================================================
+      function renderHomeView() {
+        // Preview card shows 4 stamps filled so user immediately sees 5th (Free Waffle) and 10th (Free Drink)
+        document.getElementById('home-preview-grid').innerHTML = buildStampGridHtml(4);
+
+        const menuGrid = document.getElementById('home-menu-grid');
+        menuGrid.innerHTML = MENU_ITEMS.map((item) => `
+          <article class="bg-ground border border-hairline rounded-xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-serif text-base font-semibold text-espresso">${item.name}</h3>
+              <span class="font-mono text-sm font-semibold text-amber shrink-0">${formatPeso(item.price)}</span>
+            </div>
+            <p class="text-xs text-roast leading-relaxed">${item.desc}</p>
+          </article>
+        `).join('');
+      }
+
+      // =======================================================================
+      // 7. CUSTOMER CARD VIEW ("My Card")
+      // =======================================================================
+      function renderCustomerCard() {
+        const loginPanel = document.getElementById('card-login-panel');
+        const dashPanel = document.getElementById('card-dashboard-panel');
+        const key = normalizeCustomerKey(state.loggedInName);
+
+        if (!key) {
+          loginPanel.classList.remove('hidden');
+          dashPanel.classList.add('hidden');
+          return;
+        }
+
+        loginPanel.classList.add('hidden');
+        dashPanel.classList.remove('hidden');
+
+        const customers = readCustomers();
+        const record = customers[key] || {
+          displayName: state.loggedInName,
+          memberCode: generateMemberCode(key),
+          stamps: 0,
+          freeWaffles: 0,
+          freeDrinks: 0,
+          lifetimeDrinks: 0,
+          history: []
+        };
+
+        const stamps = Number(record.stamps) || 0;
+        const freeWaffles = Number(record.freeWaffles) || 0;
+        const freeDrinks = Number(record.freeDrinks) || 0;
+        const lifetimeDrinks = Number(record.lifetimeDrinks) || 0;
+        const history = Array.isArray(record.history) ? record.history : [];
+
+        document.getElementById('card-customer-name').textContent = record.displayName || state.loggedInName;
+        document.getElementById('card-member-code').textContent = record.memberCode || generateMemberCode(key);
+        document.getElementById('card-stamp-ratio').textContent = `${stamps} / 10`;
+        document.getElementById('card-lifetime-count').textContent = String(lifetimeDrinks);
+
+        // Reward Banner: Free Waffles
+        const waffleBanner = document.getElementById('card-waffle-banner');
+        const waffleBadge = document.getElementById('card-waffle-badge');
+        const waffleSub = document.getElementById('card-waffle-sub');
+        waffleBadge.textContent = String(freeWaffles);
+        if (freeWaffles > 0) {
+          waffleBanner.className = 'rounded-xl border border-amber bg-surface p-4 flex items-center justify-between gap-3';
+          waffleBadge.className = 'shrink-0 w-11 h-11 rounded-lg bg-amber text-white font-mono text-lg font-semibold flex items-center justify-center';
+          waffleSub.textContent = 'Ready to claim at counter';
+        } else {
+          waffleBanner.className = 'rounded-xl border border-hairline bg-surface p-4 flex items-center justify-between gap-3';
+          waffleBadge.className = 'shrink-0 w-11 h-11 rounded-lg bg-surface-alt text-roast font-mono text-lg font-semibold flex items-center justify-center border border-hairline';
+          waffleSub.textContent = 'Earned on your 5th stamp';
+        }
+
+        // Reward Banner: Free Drinks
+        const drinkBanner = document.getElementById('card-drink-banner');
+        const drinkBadge = document.getElementById('card-drink-badge');
+        const drinkSub = document.getElementById('card-drink-sub');
+        drinkBadge.textContent = String(freeDrinks);
+        if (freeDrinks > 0) {
+          drinkBanner.className = 'rounded-xl border border-espresso bg-espresso text-white p-4 flex items-center justify-between gap-3';
+          drinkBadge.className = 'shrink-0 w-11 h-11 rounded-lg bg-amber text-white font-mono text-lg font-semibold flex items-center justify-center';
+          document.getElementById('card-drink-label').className = 'font-serif text-base font-semibold text-white mt-0.5';
+          drinkSub.className = 'text-xs text-surface-alt/80 mt-0.5';
+          drinkSub.textContent = 'Ready to claim at counter';
+        } else {
+          drinkBanner.className = 'rounded-xl border border-hairline bg-surface p-4 flex items-center justify-between gap-3';
+          drinkBadge.className = 'shrink-0 w-11 h-11 rounded-lg bg-surface-alt text-roast font-mono text-lg font-semibold flex items-center justify-center border border-hairline';
+          document.getElementById('card-drink-label').className = 'font-serif text-base font-semibold text-espresso mt-0.5';
+          drinkSub.className = 'text-xs text-roast mt-0.5';
+          drinkSub.textContent = 'Earned on your 10th stamp';
+        }
+
+        // 10-Stamp 5x2 Grid
+        document.getElementById('card-stamp-grid').innerHTML = buildStampGridHtml(stamps);
+
+        // Dynamic Progress Line
+        const progressEl = document.getElementById('card-progress-text');
+        if (stamps < 5) {
+          const toWaffle = 5 - stamps;
+          progressEl.textContent = `${toWaffle} more drink${toWaffle === 1 ? '' : 's'} until your Free Waffle`;
+        } else {
+          const toDrink = 10 - stamps;
+          progressEl.textContent = `${toDrink} more drink${toDrink === 1 ? '' : 's'} until your Free Drink`;
+        }
+
+        // Recent Activity Log
+        const historyEl = document.getElementById('card-history-list');
+        if (history.length === 0) {
+          historyEl.innerHTML = `
+            <p class="py-4 text-sm text-roast">
+              No activity yet. Give your name at the Barista POS to earn your first stamp.
+            </p>
+          `;
+        } else {
+          const recent = [...history].reverse().slice(0, 15);
+          historyEl.innerHTML = recent.map((entry) => {
+            const isRedeem = entry.type === 'redeem-waffle' || entry.type === 'redeem-drink';
+            const badgeClass = isRedeem
+              ? 'bg-espresso text-white'
+              : 'bg-surface-alt text-amber border border-hairline';
+            const badgeText = isRedeem ? 'Redeemed' : `+${entry.qty} stamp${entry.qty === 1 ? '' : 's'}`;
+            return `
+              <div class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-espresso truncate">${escapeHtml(entry.label)}</p>
+                  <p class="font-mono text-xs text-roast mt-0.5">${formatTime(entry.timestamp)}</p>
+                </div>
+                <span class="shrink-0 font-mono text-xs font-semibold px-2.5 py-1 rounded-lg ${badgeClass}">
+                  ${badgeText}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // =======================================================================
+      // 8. BARISTA POS VIEW
+      // =======================================================================
+      function renderPosMenuPad() {
+        const pad = document.getElementById('pos-menu-pad');
+        pad.innerHTML = MENU_ITEMS.map((item) => `
+          <button
+            type="button"
+            data-drink-id="${item.id}"
+            class="pos-drink-btn tap-target text-left p-4 rounded-xl bg-ground hover:bg-surface-alt border border-hairline transition-colors flex flex-col justify-between gap-2"
+          >
+            <span class="font-medium text-sm text-espresso leading-snug">${item.name}</span>
+            <span class="font-mono text-xs font-semibold text-amber">${formatPeso(item.price)}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderPosCustomerChips() {
+        const customers = readCustomers();
+        const list = Object.values(customers).sort((a, b) =>
+          (b.updatedAt || '').localeCompare(a.updatedAt || '')
+        );
+        const wrap = document.getElementById('pos-customer-chips-wrap');
+        const container = document.getElementById('pos-customer-chips');
+
+        if (list.length === 0) {
+          wrap.classList.add('hidden');
+          container.innerHTML = '';
+          return;
+        }
+
+        wrap.classList.remove('hidden');
+        container.innerHTML = list.slice(0, 8).map((c) => {
+          const isSelected = normalizeCustomerKey(state.posCustomerInput) === normalizeCustomerKey(c.displayName);
+          return `
+            <button
+              type="button"
+              data-chip-name="${escapeHtml(c.displayName)}"
+              class="pos-customer-chip tap-target px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                isSelected
+                  ? 'bg-espresso text-white border-espresso'
+                  : 'bg-ground hover:bg-surface-alt text-espresso border-hairline'
+              }"
+            >
+              ${escapeHtml(c.displayName)} <span class="font-mono opacity-75 ml-1">${c.stamps || 0}/10</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderPosCustomerStatus() {
+        const rawName = state.posCustomerInput.trim();
+        const key = normalizeCustomerKey(rawName);
+        const clearBtn = document.getElementById('pos-clear-customer-btn');
+        const statusBox = document.getElementById('pos-customer-status');
+
+        clearBtn.classList.toggle('hidden', !rawName);
+
+        if (!key) {
+          statusBox.classList.add('hidden');
+          renderPosCart();
+          return;
+        }
+
+        statusBox.classList.remove('hidden');
+        const customers = readCustomers();
+        const existing = customers[key];
+
+        const stamps = existing ? Number(existing.stamps) || 0 : 0;
+        const waffles = existing ? Number(existing.freeWaffles) || 0 : 0;
+        const drinks = existing ? Number(existing.freeDrinks) || 0 : 0;
+
+        document.getElementById('pos-status-name').textContent = existing ? existing.displayName : rawName;
+        document.getElementById('pos-status-sub').textContent = existing
+          ? `Member ${existing.memberCode} • ${existing.lifetimeDrinks || 0} lifetime drinks`
+          : 'New customer — card will be created on first order';
+        document.getElementById('pos-status-stamps-pill').textContent = `${stamps} / 10 stamps`;
+        document.getElementById('pos-status-waffles').textContent = String(waffles);
+        document.getElementById('pos-status-drinks').textContent = String(drinks);
+
+        document.getElementById('pos-redeem-waffle-btn').disabled = waffles < 1;
+        document.getElementById('pos-redeem-drink-btn').disabled = drinks < 1;
+
+        renderPosCart();
+      }
+
+      function renderPosCart() {
+        const container = document.getElementById('pos-cart-items');
+        const stampsEl = document.getElementById('pos-cart-stamps');
+        const totalEl = document.getElementById('pos-cart-total');
+        const previewRow = document.getElementById('pos-cart-preview-row');
+        const previewText = document.getElementById('pos-cart-preview-text');
+
+        let totalDrinks = 0;
+        let totalPrice = 0;
+
+        if (state.posCart.size === 0) {
+          container.innerHTML = `
+            <p class="text-sm text-roast py-6 text-center">
+              Tap drinks on the menu pad to build an order.
+            </p>
+          `;
+          stampsEl.textContent = '+0';
+          totalEl.textContent = '₱0';
+          previewRow.classList.add('hidden');
+          return;
+        }
+
+        const rows = [];
+        state.posCart.forEach((qty, drinkId) => {
+          const item = MENU_ITEMS.find((m) => m.id === drinkId);
+          if (!item || qty <= 0) return;
+          totalDrinks += qty;
+          totalPrice += item.price * qty;
+
+          rows.push(`
+            <div class="flex items-center justify-between gap-3 py-2 border-b border-hairline last:border-b-0">
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-espresso truncate">${item.name}</p>
+                <p class="font-mono text-xs text-roast">${formatPeso(item.price)} each</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-qty-delta="-1"
+                  data-drink-id="${item.id}"
+                  aria-label="Decrease ${item.name}"
+                  class="pos-qty-btn w-11 h-11 rounded-lg border border-hairline bg-ground hover:bg-surface-alt font-mono text-sm font-semibold text-espresso"
+                >−</button>
+                <span class="font-mono text-sm font-semibold w-6 text-center">${qty}</span>
+                <button
+                  type="button"
+                  data-qty-delta="1"
+                  data-drink-id="${item.id}"
+                  aria-label="Increase ${item.name}"
+                  class="pos-qty-btn w-11 h-11 rounded-lg border border-hairline bg-ground hover:bg-surface-alt font-mono text-sm font-semibold text-espresso"
+                >+</button>
+              </div>
+            </div>
+          `);
+        });
+
+        container.innerHTML = rows.join('');
+        stampsEl.textContent = `+${totalDrinks}`;
+        totalEl.textContent = formatPeso(totalPrice);
+
+        // Live milestone preview for selected customer
+        const key = normalizeCustomerKey(state.posCustomerInput);
+        if (key && totalDrinks > 0) {
+          const customers = readCustomers();
+          const currentStamps = customers[key] ? Number(customers[key].stamps) || 0 : 0;
+          const sim = applyStamps(currentStamps, totalDrinks);
+          const unlocked = [];
+          if (sim.wafflesEarned > 0) unlocked.push(`+${sim.wafflesEarned} Waffle`);
+          if (sim.drinksEarned > 0) unlocked.push(`+${sim.drinksEarned} Free Drink`);
+
+          previewRow.classList.remove('hidden');
+          previewText.textContent = unlocked.length > 0
+            ? `${sim.stamps}/10 (${unlocked.join(', ')})`
+            : `${currentStamps}/10 → ${sim.stamps}/10`;
+        } else {
+          previewRow.classList.add('hidden');
+        }
+      }
+
+      function renderPosActivity() {
+        const orders = readOrders();
+        const tbody = document.getElementById('pos-activity-tbody');
+        document.getElementById('pos-activity-count').textContent = `${orders.length} entr${orders.length === 1 ? 'y' : 'ies'}`;
+
+        if (orders.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-6 text-center text-roast text-sm">
+                No counter activity recorded yet.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = orders.slice(0, 15).map((ord) => `
+          <tr>
+            <td class="py-3 pr-4 font-medium text-espresso whitespace-nowrap">${escapeHtml(ord.customerName)}</td>
+            <td class="py-3 pr-4 text-roast">${escapeHtml(ord.summary)}</td>
+            <td class="py-3 pr-4 font-mono text-xs text-amber whitespace-nowrap">${escapeHtml(ord.cardUpdate)}</td>
+            <td class="py-3 pr-4 font-mono text-xs text-espresso whitespace-nowrap">
+              ${ord.totalAmount > 0 ? formatPeso(ord.totalAmount) : 'FREE'}
+            </td>
+            <td class="py-3 font-mono text-xs text-roast text-right whitespace-nowrap">${formatTime(ord.createdAt)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function handleCompleteOrder() {
+        const rawName = state.posCustomerInput.trim();
+        const key = normalizeCustomerKey(rawName);
+
+        if (!key) {
+          showToast('Please enter a customer name first.', true);
+          document.getElementById('pos-customer-input').focus();
+          return;
+        }
+
+        const items = [];
+        let totalDrinks = 0;
+        let totalAmount = 0;
+        state.posCart.forEach((qty, drinkId) => {
+          const menu = MENU_ITEMS.find((m) => m.id === drinkId);
+          if (menu && qty > 0) {
+            items.push({ name: menu.name, qty, price: menu.price });
+            totalDrinks += qty;
+            totalAmount += menu.price * qty;
+          }
+        });
+
+        if (totalDrinks <= 0) {
+          showToast('Please add at least one drink to the order.', true);
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const customers = readCustomers();
+        const existing = customers[key] || {
+          displayName: rawName,
+          memberCode: generateMemberCode(key),
+          stamps: 0,
+          freeWaffles: 0,
+          freeDrinks: 0,
+          lifetimeDrinks: 0,
+          history: []
+        };
+
+        const result = applyStamps(existing.stamps, totalDrinks);
+        const summary = items.map((it) => `${it.qty}x ${it.name}`).join(', ');
+
+        const newHistory = [
+          ...(Array.isArray(existing.history) ? existing.history : []),
+          {
+            type: 'purchase',
+            label: summary,
+            qty: totalDrinks,
+            timestamp: nowIso
+          }
+        ].slice(-40);
+
+        customers[key] = {
+          ...existing,
+          stamps: result.stamps,
+          freeWaffles: (Number(existing.freeWaffles) || 0) + result.wafflesEarned,
+          freeDrinks: (Number(existing.freeDrinks) || 0) + result.drinksEarned,
+          lifetimeDrinks: (Number(existing.lifetimeDrinks) || 0) + totalDrinks,
+          history: newHistory,
+          updatedAt: nowIso
+        };
+
+        writeCustomers(customers);
+
+        const rewardTags = [];
+        if (result.wafflesEarned > 0) rewardTags.push(`+${result.wafflesEarned} Waffle`);
+        if (result.drinksEarned > 0) rewardTags.push(`+${result.drinksEarned} Free Drink`);
+        const cardUpdate = `+${totalDrinks} (${result.stamps}/10)${rewardTags.length ? ' • ' + rewardTags.join(', ') : ''}`;
+
+        const orders = readOrders();
+        orders.unshift({
+          customerName: customers[key].displayName,
+          summary,
+          cardUpdate,
+          totalAmount,
+          createdAt: nowIso
+        });
+        writeOrders(orders);
+
+        // Reset cart & refresh UI
+        state.posCart.clear();
+        renderPosCustomerChips();
+        renderPosCustomerStatus();
+        renderPosActivity();
+        renderCustomerCard();
+
+        const rewardMsg = rewardTags.length > 0 ? ` Unlocked: ${rewardTags.join(' & ')}!` : '';
+        showToast(`Stamped +${totalDrinks} for ${customers[key].displayName}.${rewardMsg}`);
+      }
+
+      function handleRedeem(rewardType) {
+        const key = normalizeCustomerKey(state.posCustomerInput);
+        if (!key) return;
+
+        const customers = readCustomers();
+        const existing = customers[key];
+        if (!existing) return;
+
+        const isWaffle = rewardType === 'waffle';
+        const field = isWaffle ? 'freeWaffles' : 'freeDrinks';
+        const balance = Number(existing[field]) || 0;
+
+        if (balance < 1) {
+          showToast(`No ${isWaffle ? 'Free Waffles' : 'Free Drinks'} available to redeem.`, true);
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const label = isWaffle ? 'Free Waffle Redeemed' : 'Free Drink Redeemed';
+
+        customers[key] = {
+          ...existing,
+          [field]: balance - 1,
+          history: [
+            ...(Array.isArray(existing.history) ? existing.history : []),
+            {
+              type: isWaffle ? 'redeem-waffle' : 'redeem-drink',
+              label,
+              qty: 1,
+              timestamp: nowIso
+            }
+          ].slice(-40),
+          updatedAt: nowIso
+        };
+        writeCustomers(customers);
+
+        const orders = readOrders();
+        orders.unshift({
+          customerName: existing.displayName,
+          summary: label,
+          cardUpdate: isWaffle ? '-1 Free Waffle' : '-1 Free Drink',
+          totalAmount: 0,
+          createdAt: nowIso
+        });
+        writeOrders(orders);
+
+        renderPosCustomerChips();
+        renderPosCustomerStatus();
+        renderPosActivity();
+        renderCustomerCard();
+
+        showToast(`${label} for ${existing.displayName}.`);
+      }
+
+      // =======================================================================
+      // 9. EVENT BINDINGS & CROSS-TAB STORAGE SYNC
+      // =======================================================================
+      function bindEvents() {
+        // Navigation
+        document.getElementById('nav-brand-btn').addEventListener('click', () => setActiveView('home'));
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => setActiveView(btn.dataset.view));
+        });
+        document.querySelectorAll('[data-goto]').forEach((btn) => {
+          btn.addEventListener('click', () => setActiveView(btn.dataset.goto));
+        });
+
+        // Customer Sign-In & Sign-Out
+        document.getElementById('customer-login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('customer-name-input');
+          const errEl = document.getElementById('customer-login-error');
+          const name = input.value.trim();
+
+          if (!normalizeCustomerKey(name)) {
+            errEl.textContent = 'Please enter a valid customer name.';
+            errEl.classList.remove('hidden');
+            input.focus();
+            return;
+          }
+
+          errEl.classList.add('hidden');
+          state.loggedInName = name;
+          writeActiveCustomerName(name);
+          renderCustomerCard();
+        });
+
+        document.getElementById('customer-signout-btn').addEventListener('click', () => {
+          state.loggedInName = '';
+          writeActiveCustomerName('');
+          document.getElementById('customer-name-input').value = '';
+          renderCustomerCard();
+        });
+
+        // POS Customer Lookup & Quick-Select Chips
+        const posInput = document.getElementById('pos-customer-input');
+        posInput.addEventListener('input', (e) => {
+          state.posCustomerInput = e.target.value;
+          renderPosCustomerChips();
+          renderPosCustomerStatus();
+        });
+
+        document.getElementById('pos-clear-customer-btn').addEventListener('click', () => {
+          state.posCustomerInput = '';
+          posInput.value = '';
+          renderPosCustomerChips();
+          renderPosCustomerStatus();
+          posInput.focus();
+        });
+
+        document.getElementById('pos-customer-chips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.pos-customer-chip');
+          if (!chip) return;
+          const name = chip.dataset.chipName;
+          state.posCustomerInput = name;
+          posInput.value = name;
+          renderPosCustomerChips();
+          renderPosCustomerStatus();
+        });
+
+        // POS Menu Pad & Cart Controls
+        document.getElementById('pos-menu-pad').addEventListener('click', (e) => {
+          const btn = e.target.closest('.pos-drink-btn');
+          if (!btn) return;
+          const id = btn.dataset.drinkId;
+          state.posCart.set(id, (state.posCart.get(id) || 0) + 1);
+          renderPosCart();
+        });
+
+        document.getElementById('pos-cart-items').addEventListener('click', (e) => {
+          const btn = e.target.closest('.pos-qty-btn');
+          if (!btn) return;
+          const id = btn.dataset.drinkId;
+          const delta = Number(btn.dataset.qtyDelta);
+          const next = (state.posCart.get(id) || 0) + delta;
+          if (next <= 0) state.posCart.delete(id);
+          else state.posCart.set(id, next);
+          renderPosCart();
+        });
+
+        document.getElementById('pos-clear-cart-btn').addEventListener('click', () => {
+          state.posCart.clear();
+          renderPosCart();
+        });
+
+        document.getElementById('pos-complete-order-btn').addEventListener('click', handleCompleteOrder);
+        document.getElementById('pos-redeem-waffle-btn').addEventListener('click', () => handleRedeem('waffle'));
+        document.getElementById('pos-redeem-drink-btn').addEventListener('click', () => handleRedeem('drink'));
+
+        // Real-time cross-tab sync via window storage event
+        window.addEventListener('storage', (event) => {
+          if (
+            event.key === STORAGE_KEYS.CUSTOMERS ||
+            event.key === STORAGE_KEYS.ORDERS ||
+            event.key === STORAGE_KEYS.ACTIVE_CUSTOMER
+          ) {
+            state.loggedInName = readActiveCustomerName();
+            renderCustomerCard();
+            renderPosCustomerChips();
+            renderPosCustomerStatus();
+            renderPosActivity();
+          }
+        });
+      }
+
+      // =======================================================================
+      // 10. BOOTSTRAP
+      // =======================================================================
+      renderHomeView();
+      renderPosMenuPad();
+      renderPosCustomerChips();
+      renderPosCart();
+      renderPosActivity();
+      renderCustomerCard();
+      bindEvents();
+      setActiveView('home');
+    })();
+  </script>
+</body>
+</html>

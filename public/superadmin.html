@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin — Gallory Naic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a href="index.html" class="brand" aria-label="Gallory Naic home">
+        <img src="images/gallory-logo.png" alt="gallory" class="brand__logo" width="390" height="190" />
+        <span class="brand__place">Super Admin</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="superadmin.html" class="nav-link" data-nav="superadmin">Dashboard</a>
+      </nav>
+
+      <div class="nav-actions nav-actions--desktop">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle color theme"></button>
+        <div id="nav-session-slot" class="nav-actions"></div>
+      </div>
+
+      <div class="nav-actions nav-actions--mobile">
+        <button type="button" class="icon-btn nav-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
+        <button type="button" id="nav-toggle" class="icon-btn nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="superadmin.html" class="nav-link">Dashboard</a>
+    <hr class="divider" />
+    <div id="mobile-session-slot"></div>
+  </nav>
+
+  <main id="main-content" class="wrap app-page">
+    <!-- Super Admin Auth Gate -->
+    <section id="sa-gate" class="auth-wrap hidden" style="margin-top:2rem;">
+      <div class="panel stack-lg">
+        <div class="stack-sm">
+          <p class="eyebrow" style="margin:0;">Restricted access</p>
+          <h1 class="h2">Super Admin required</h1>
+          <p class="help-note">Sign in with a Super Admin email and password to view sales reports, edit the menu, and manage staff approvals.</p>
+        </div>
+        <a href="login.html" class="btn btn--dark btn--ui btn--full">Go to sign in</a>
+      </div>
+    </section>
+
+    <!-- Authenticated Super Admin Workspace -->
+    <div id="sa-app" class="hidden stack-lg">
+      <div class="app-head">
+        <div>
+          <p class="eyebrow" style="margin-bottom:0.35rem;">Owner console</p>
+          <h1 class="h2">Sales, Menu &amp; Approvals</h1>
+        </div>
+
+        <div class="tabs tabs--slide" role="tablist" aria-label="Super admin sections">
+          <button type="button" role="tab" class="tab-btn is-active" data-satab="sales" aria-selected="true">Overview</button>
+          <button type="button" role="tab" class="tab-btn" data-satab="reconcile" aria-selected="false">Reconciliation</button>
+          <button type="button" role="tab" class="tab-btn" data-satab="members" aria-selected="false">Loyalty members</button>
+          <button type="button" role="tab" class="tab-btn" data-satab="ledger" aria-selected="false">Sales ledger</button>
+          <button type="button" role="tab" class="tab-btn" data-satab="menu" aria-selected="false">Menu</button>
+          <button type="button" role="tab" class="tab-btn" data-satab="approvals" aria-selected="false">
+            Approvals <span id="sa-approvals-badge" class="badge hidden">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-satab="piercing" aria-selected="false">
+            Calendar <span id="sa-piercing-badge" class="badge hidden">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-satab="audit" aria-selected="false">
+            Audit log <span id="sa-audit-badge" class="badge hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shared date-range toolbar (shown on Overview, Reconciliation, and Sales ledger) -->
+      <div id="sa-range-bar" class="row-between" style="flex-wrap:wrap;">
+        <div class="tabs" role="group" aria-label="Date range" id="sa-range-tabs">
+          <button type="button" class="tab-btn" data-range="today">Today</button>
+          <button type="button" class="tab-btn is-active" data-range="7d">7 days</button>
+          <button type="button" class="tab-btn" data-range="30d">30 days</button>
+          <button type="button" class="tab-btn" data-range="all">All time</button>
+        </div>
+        <button type="button" id="sa-export-btn" class="btn btn--dark btn--ui btn--sm">Export Excel</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="satab-sales" class="stack-lg">
+
+        <div id="sa-empty-banner" class="panel panel--alt row-between hidden" style="flex-wrap:wrap;">
+          <div>
+            <strong style="display:block;">No sales recorded yet</strong>
+            <span class="help-note">Complete an order in the Admin POS or load sample sales to preview charts and reports.</span>
+          </div>
+          <div class="row-wrap">
+            <button type="button" id="sa-seed-btn" class="btn btn--ghost btn--ui btn--sm">Load sample sales</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi kpi--accent">
+            <span class="kpi__label">Total revenue</span>
+            <strong id="kpi-revenue" class="kpi__value mono">₱0</strong>
+            <span id="kpi-avg" class="kpi__sub">Avg. order ₱0</span>
+          </div>
+          <div class="kpi kpi--teal">
+            <span class="kpi__label">Completed orders</span>
+            <strong id="kpi-orders" class="kpi__value mono">0</strong>
+            <span id="kpi-sources" class="kpi__sub">0 POS · 0 pre-order</span>
+          </div>
+          <div class="kpi kpi--teal">
+            <span class="kpi__label">Drinks sold</span>
+            <strong id="kpi-drinks" class="kpi__value mono">0</strong>
+            <span id="kpi-food" class="kpi__sub">0 food items sold</span>
+          </div>
+          <div class="kpi kpi--accent">
+            <span class="kpi__label">Stamps issued</span>
+            <strong id="kpi-stamps" class="kpi__value mono">0</strong>
+            <span id="kpi-redeemed" class="kpi__sub">0 vouchers redeemed</span>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="panel-head">
+              <div>
+                <h2 class="h3">Revenue by day</h2>
+                <p id="chart-sub" class="help-note">Peak day highlighted in red</p>
+              </div>
+              <span id="chart-total-pill" class="badge">₱0</span>
+            </div>
+            <div id="sa-bar-chart" class="bar-chart" aria-label="Daily revenue bar chart"></div>
+          </div>
+
+          <div class="analytics-stack">
+            <div class="panel">
+              <div class="panel-head"><h2 class="h3">Payment methods</h2></div>
+              <div id="sa-payment-meters"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2 class="h3">Revenue by category</h2></div>
+              <div id="sa-category-meters"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="h3">Top selling items</h2>
+            <span class="mono muted" style="font-size:0.75rem;">By revenue</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th style="text-align:right;">Qty</th>
+                  <th style="text-align:right;">Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="sa-top-items"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DRINK SALES VS. STAMP RECONCILIATION -->
+      <section id="satab-reconcile" class="hidden stack-lg">
+        <div class="panel stack-md">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Drink sales vs. stamp reconciliation</h2>
+              <p class="help-note">All stamps are issued automatically from completed orders (1 drink = 1 stamp; no manual stamps). Walk-in guests without an account earn 0 stamps.</p>
+            </div>
+            <span id="rec-match-badge" class="badge badge--ok" style="height:28px;padding:0 0.75rem;">Matched · 0 variance</span>
+          </div>
+
+          <div class="reconcile-grid">
+            <div class="stat-matrix">
+              <div class="stat-cell">
+                <span class="kpi__label">Drinks ordered</span>
+                <strong id="rec-drinks-total" class="stat-cell__val">0</strong>
+                <span id="rec-drinks-split" class="help-note">0 stamped · 0 no account</span>
+              </div>
+              <div class="stat-cell">
+                <span class="kpi__label">Stamps given</span>
+                <strong id="rec-stamps-sales" class="stat-cell__val" style="color:var(--accent);">0</strong>
+                <span id="rec-stamps-expected" class="help-note">From 0 member drinks (1 = 1)</span>
+              </div>
+              <div class="stat-cell">
+                <span class="kpi__label">No stamp (no account)</span>
+                <strong id="rec-drinks-walkin" class="stat-cell__val">0</strong>
+                <span class="help-note">Walk-in drinks without a loyalty card</span>
+              </div>
+              <div class="stat-cell">
+                <span class="kpi__label">Rewards redeemed</span>
+                <strong id="rec-redeemed-total" class="stat-cell__val">0</strong>
+                <span id="rec-redeemed-split" class="help-note">0 Free Waffle · 0 Free Drink</span>
+              </div>
+            </div>
+
+            <div id="rec-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOYALTY MEMBERS -->
+      <section id="satab-members" class="hidden stack-lg">
+        <div class="panel stack-md">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Digital loyalty card holders</h2>
+              <p class="help-note">Track every customer with a stamp card, their current stamps, available vouchers, and last store purchase.</p>
+            </div>
+            <div class="row-wrap">
+              <input type="search" id="sa-member-search" class="input" style="min-height:38px;width:230px;font-size:0.875rem;" placeholder="Search name, code, or email..." />
+              <span id="sa-members-count" class="badge">0 members</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Stamps</th>
+                  <th>Vouchers</th>
+                  <th>Last purchase</th>
+                  <th style="text-align:right;">Orders</th>
+                  <th style="text-align:right;">Total spent</th>
+                </tr>
+              </thead>
+              <tbody id="sa-members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SALES LEDGER -->
+      <section id="satab-ledger" class="hidden stack-lg">
+        <div class="panel stack-md">
+          <div class="panel-head">
+            <h2 class="h3">Sales ledger</h2>
+            <div class="row-wrap">
+              <input type="search" id="sa-search" class="input" style="min-height:38px;width:210px;font-size:0.875rem;" placeholder="Search customer or ID..." />
+              <select id="sa-source-filter" class="select" style="min-height:38px;width:auto;font-size:0.875rem;">
+                <option value="all">All sources</option>
+                <option value="pos">POS</option>
+                <option value="preorder">Pre-order</option>
+                <option value="voucher">Voucher only</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Source</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Stamps</th>
+                  <th>Payment</th>
+                  <th style="text-align:right;">Total</th>
+                  <th style="text-align:right;">Date</th>
+                </tr>
+              </thead>
+              <tbody id="sa-ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="row-between" style="flex-wrap:wrap;padding-top:0.5rem;">
+          <span class="help-note">Connected to MySQL database (<span class="mono">gallory_naic</span>).</span>
+          <div class="row-wrap">
+            <button type="button" id="sa-seed-inline" class="btn btn--ghost btn--ui btn--sm">Load sample sales</button>
+            <button type="button" id="sa-clear-btn" class="btn btn--danger btn--ui btn--sm">Clear all sales</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MENU MANAGEMENT (ADD / EDIT / DELETE WITH REQUIRED PHOTO) -->
+      <section id="satab-menu" class="hidden stack-lg">
+        <div class="panel stack-md">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Menu &amp; POS catalog</h2>
+              <p class="help-note">Every new or updated item requires a photo so it displays on the landing page, order-ahead menu, and POS.</p>
+            </div>
+            <button type="button" id="sa-add-menu-btn" class="btn btn--ui btn--sm">Add menu item</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Stamp</th>
+                  <th style="text-align:right;">Price</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sa-menu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ACCOUNT APPROVALS -->
+      <section id="satab-approvals" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Account approvals</h2>
+              <p class="help-note">Review and approve pending Customer and Admin registrations.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Registered</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sa-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AUDIT LOG -->
+      <section id="satab-audit" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Manual stamp &amp; voucher adjustments (audit log)</h2>
+              <p class="help-note">Read-only record of past manual adjustments. Manual grants are disabled; all new stamps are issued automatically from completed orders.</p>
+            </div>
+            <span id="sa-audit-count" class="mono muted" style="font-size:0.75rem;">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Details</th>
+                  <th style="text-align:right;">Stamps</th>
+                  <th>Staff</th>
+                  <th style="text-align:right;">Date</th>
+                </tr>
+              </thead>
+              <tbody id="rec-adj-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PIERCING CALENDAR & REQUESTS -->
+      <section id="satab-piercing" class="hidden stack-lg">
+        <div class="cal-layout">
+          <div class="panel">
+            <div class="cal-head">
+              <div>
+                <h2 class="h3" style="margin:0;">Piercing &amp; store calendar</h2>
+                <p id="sa-prc-month-label" class="mono muted" style="font-size:0.75rem;margin:0.15rem 0 0;">Click any date to edit availability</p>
+              </div>
+              <div class="row-wrap">
+                <button type="button" id="sa-prc-prev" class="btn btn--ghost btn--ui btn--sm">Prev</button>
+                <button type="button" id="sa-prc-next" class="btn btn--ghost btn--ui btn--sm">Next</button>
+              </div>
+            </div>
+            <div id="sa-prc-calendar"></div>
+            <div class="cal-legend">
+              <span><span class="cal-tag cal-tag--warn">req</span> Pending</span>
+              <span><span class="cal-tag cal-tag--ok">ok</span> Approved</span>
+              <span><span class="cal-tag cal-tag--closed">No piercing</span> Store open</span>
+              <span><span class="cal-tag cal-tag--store-closed">Store closed</span> Whole store closed</span>
+              <span>Unmarked dates are open by default</span>
+            </div>
+          </div>
+
+          <div class="panel stack-md">
+            <div>
+              <h2 class="h3" style="margin:0;">Edit calendar date</h2>
+              <p class="help-note">Set dates as open, no piercing (store still open), or whole store closed (blocks orders and piercing).</p>
+            </div>
+            <form id="sa-prc-form" class="stack-md">
+              <div class="grid-2" style="gap:0.65rem;">
+                <div class="field">
+                  <label for="sa-prc-date">Start date</label>
+                  <input type="date" id="sa-prc-date" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="sa-prc-date-end">End date (optional)</label>
+                  <input type="date" id="sa-prc-date-end" class="input" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="sa-prc-status">Availability</label>
+                <select id="sa-prc-status" class="select">
+                  <option value="open">Open (store &amp; piercing)</option>
+                  <option value="closed">No piercing (store open)</option>
+                  <option value="store_closed">Store closed (all services)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sa-prc-hours">Available hours (optional)</label>
+                <input type="text" id="sa-prc-hours" class="input" maxlength="80" placeholder="e.g. 10:00 AM – 6:00 PM" />
+              </div>
+              <div class="field">
+                <label for="sa-prc-note">Note shown to customers (optional)</label>
+                <input type="text" id="sa-prc-note" class="input" maxlength="255" placeholder="e.g. By appointment only, artist away" />
+              </div>
+              <div class="row-wrap">
+                <button type="submit" class="btn btn--teal btn--ui" style="flex:1;">Save date</button>
+                <button type="button" id="sa-prc-reset" class="btn btn--ghost btn--ui">Reset default</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head" style="flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <h2 class="h3">Piercing schedule requests</h2>
+              <p class="help-note">Approve or decline customer piercing requests.</p>
+            </div>
+              <select id="sa-prc-filter" class="select" style="width:auto;min-height:36px;padding:0.25rem 0.65rem;font-size:0.8125rem;">
+                <option value="">All statuses</option>
+                <option value="pending">Pending only</option>
+                <option value="approved">Approved</option>
+                <option value="declined">Declined</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+          </div>
+          <div id="sa-prc-list" class="stack-md"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add / Edit Piercing Schedule Modal -->
+  <div id="prc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="prc-modal-title">
+    <div class="modal-card stack-md" style="max-width:500px;max-height:90vh;overflow-y:auto;">
+      <div class="row-between">
+        <h2 id="prc-modal-title" class="h3">Add piercing schedule</h2>
+        <button type="button" id="prc-modal-close" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="prc-modal-form" class="stack-md">
+        <input type="hidden" id="pm-id" />
+        <div class="grid-2" style="gap:0.65rem;">
+          <div class="field">
+            <label for="pm-date">Date</label>
+            <input type="date" id="pm-date" class="input" required />
+          </div>
+          <div class="field">
+            <label for="pm-time">Time</label>
+            <input type="text" id="pm-time" class="input" placeholder="e.g. 2:30 PM or 14:30" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pm-name">Customer name</label>
+          <input type="text" id="pm-name" class="input" maxlength="120" required />
+        </div>
+        <div class="field">
+          <label for="pm-email">Email / contact (optional)</label>
+          <input type="text" id="pm-email" class="input" maxlength="190" placeholder="you@gmail.com" />
+        </div>
+        <div class="grid-2" style="gap:0.65rem;">
+          <div class="field">
+            <label for="pm-placement">Placement</label>
+            <input type="text" id="pm-placement" class="input" maxlength="120" placeholder="e.g. Helix, Earlobe" required />
+          </div>
+          <div class="field">
+            <label for="pm-status">Status</label>
+            <select id="pm-status" class="select">
+              <option value="approved">Approved</option>
+              <option value="pending">Pending</option>
+              <option value="declined">Declined</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pm-note">Customer note (optional)</label>
+          <input type="text" id="pm-note" class="input" maxlength="255" />
+        </div>
+        <div class="field">
+          <label for="pm-admin-note">Staff note (optional)</label>
+          <input type="text" id="pm-admin-note" class="input" maxlength="255" />
+        </div>
+        <div class="row-wrap">
+          <button type="submit" class="btn btn--teal btn--ui" style="flex:1;">Save schedule</button>
+          <button type="button" id="pm-cancel" class="btn btn--ghost btn--ui">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Menu Item Modal -->
+  <div id="menu-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+    <div class="modal-card stack-md">
+      <div class="row-between">
+        <h2 id="menu-modal-title" class="h3">Add menu item</h2>
+        <button type="button" id="menu-modal-close" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="menu-form" class="stack-md" novalidate>
+        <input type="hidden" id="mf-id" />
+
+        <div class="field">
+          <label for="mf-image">Item photo (required)</label>
+          <div id="mf-preview" class="img-preview">Select a JPG, PNG, or WEBP image</div>
+          <input type="file" id="mf-image" accept="image/*" class="input" style="padding:0.45rem;" />
+          <p id="mf-image-note" class="help-note">Required for all new items and POS thumbnails (max 8 MB).</p>
+        </div>
+
+        <div class="field">
+          <label for="mf-name">Item name</label>
+          <input type="text" id="mf-name" class="input" placeholder="e.g. Iced Spanish Latte" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="mf-category">Category</label>
+            <select id="mf-category" class="select">
+              <option value="Drinks">Drinks</option>
+              <option value="Waffles">Waffles</option>
+              <option value="Mains">Mains</option>
+              <option value="Snacks">Snacks</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mf-price">Price (PHP)</label>
+            <input type="number" id="mf-price" class="input" min="1" step="1" placeholder="165" required />
+          </div>
+        </div>
+
+        <label class="row-wrap" style="font-size:0.875rem;cursor:pointer;">
+          <input type="checkbox" id="mf-stamp" checked />
+          <span>Earns 1 loyalty stamp per item (drinks only)</span>
+        </label>
+
+        <div class="field">
+          <label for="mf-desc">Short description (optional)</label>
+          <textarea id="mf-desc" class="textarea" placeholder="Brief description shown on the menu"></textarea>
+        </div>
+
+        <p id="mf-error" class="field-error hidden"></p>
+
+        <div class="row-wrap">
+          <button type="submit" id="mf-submit" class="btn btn--ui btn--full">Save item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="js/superadmin.js"></script>
+</body>
+</html>

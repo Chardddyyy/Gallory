@@ -1,0 +1,116 @@
+'use strict';
+
+require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const multer = require('multer');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const SCHEMA_PATH = path.join(ROOT_DIR, 'database', 'schema.sql');
+
+const PORT = Number(process.env.PORT || 3000);
+const DB_CONFIG = {
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT || 3307),
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'gallory_naic'
+};
+
+const COOKIE_NAME = 'gallory_session';
+const TOTAL_CHAIRS = 24;
+const STARTED_AT = Date.now();
+const MENU_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'menu');
+const CAROUSEL_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'carousel');
+const HERO_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'hero');
+const CARDS_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'cards');
+const PROOFS_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'proofs');
+
+[MENU_IMG_DIR, CAROUSEL_IMG_DIR, HERO_IMG_DIR, CARDS_IMG_DIR, PROOFS_IMG_DIR].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
+
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+const uploadProof = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, PROOFS_IMG_DIR),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+      const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
+      cb(null, `proof-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
+    }
+  }),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype && ALLOWED_IMAGE_MIMES.has(file.mimetype.toLowerCase())) cb(null, true);
+    else cb(new Error('Only image files (JPG, PNG, WEBP) are allowed.'));
+  }
+});
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, MENU_IMG_DIR),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+      const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
+      cb(null, `item-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
+    }
+  }),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype && ALLOWED_IMAGE_MIMES.has(file.mimetype.toLowerCase())) cb(null, true);
+    else cb(new Error('Only image files (JPG, PNG, WEBP) are allowed.'));
+  }
+});
+
+const INITIAL_MENU = [
+  ['espresso', 'Espresso', 'Drinks', 110, 1, 'Double-shot house roast.', 1],
+  ['americano', 'Americano', 'Drinks', 130, 1, 'Double espresso over hot or iced water.', 2],
+  ['caffe-latte', 'Caffe Latte', 'Drinks', 150, 1, 'Espresso with steamed or cold milk.', 3],
+  ['spanish-latte', 'Spanish Latte', 'Drinks', 165, 1, 'Espresso, fresh milk, condensed milk.', 4],
+  ['matcha-latte', 'Matcha Latte', 'Drinks', 175, 1, 'Whisked Uji matcha with milk.', 5],
+  ['cold-brew', 'Cold Brew', 'Drinks', 145, 1, 'Slow-steeped 18-hour concentrate.', 6],
+  ['oat-flat-white', 'Oat Flat White', 'Drinks', 170, 1, 'Ristretto shots with oat milk.', 7],
+  ['caramel-macchiato', 'Caramel Macchiato', 'Drinks', 175, 1, 'Milk, espresso, house caramel.', 8],
+  ['cookies-frappe', 'Cookies & Cream Frappe', 'Drinks', 185, 1, 'Blended cream base with crushed cookies.', 9],
+  ['biscoff-frappe', 'Biscoff Cream Frappe', 'Drinks', 195, 1, 'Blended caramel biscuit with whipped cream.', 10],
+  ['classic-waffle', 'Classic Waffle', 'Waffles', 135, 0, 'Crisp waffle with butter and syrup.', 11],
+  ['cookies-waffle', 'Cookies & Cream Waffle', 'Waffles', 165, 0, 'Waffles with whipped cream and cookie crumble.', 12],
+  ['beef-tapsilog', 'Beef Tapsilog', 'Mains', 195, 0, 'Beef tapa, garlic rice, fried egg, dips.', 13],
+  ['bacon-burger', 'Bacon Cheeseburger', 'Mains', 185, 0, 'Beef patty, bacon, cheese sauce, lettuce.', 14],
+  ['jjajangmyeon', 'Jjajangmyeon', 'Mains', 210, 0, 'Black bean noodles with crispy pork and sesame.', 15],
+  ['bibimbap', 'Bibimbap Rice Bowl', 'Mains', 205, 0, 'Rice bowl, savory beef, vegetables, egg.', 16],
+  ['beef-mushroom', 'Beef Mushroom Bowl', 'Mains', 195, 0, 'Steamed rice topped with garlic beef and mushrooms.', 17],
+  ['katsu-karekare', 'Crispy Katsu Kare-Kare', 'Mains', 225, 0, 'Pork katsu, peanut sauce, vegetables, bagoong.', 18],
+  ['crispy-fries', 'Crispy Fries', 'Snacks', 115, 0, 'Salted fries with ketchup-mayo dip.', 19],
+  ['quesadilla', 'Cheese Quesadilla & Chips', 'Snacks', 165, 0, 'Toasted tortilla, corn chips, salsa, cream dip.', 20]
+];
+
+const INITIAL_USERS = [
+  ['Super Admin', 'superadmin@gmail.com', 'super123', 'superadmin', 'approved'],
+  ['Store Owner', 'gallorytattooandcoffee@gmail.com', 'owner123', 'superadmin', 'approved'],
+  ['Cashier Admin', 'admin@gmail.com', 'admin123', 'admin', 'approved'],
+  ['Sample Customer', 'customer@gmail.com', 'customer123', 'customer', 'approved']
+];
+
+module.exports = {
+  ROOT_DIR,
+  PUBLIC_DIR,
+  SCHEMA_PATH,
+  PORT,
+  DB_CONFIG,
+  COOKIE_NAME,
+  TOTAL_CHAIRS,
+  STARTED_AT,
+  MENU_IMG_DIR,
+  CAROUSEL_IMG_DIR,
+  HERO_IMG_DIR,
+  CARDS_IMG_DIR,
+  PROOFS_IMG_DIR,
+  ALLOWED_IMAGE_MIMES,
+  uploadProof,
+  upload,
+  INITIAL_MENU,
+  INITIAL_USERS
+};

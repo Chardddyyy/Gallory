@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in, Gallory Naic</title>
+  <meta name="description" content="Sign in or create an account for Gallory Naic loyalty card, order ahead, admin POS, or sales dashboard." />
+  <meta name="theme-color" content="#F6F2EB" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner site-header__inner--simple">
+      <a href="index.html" class="brand" aria-label="Gallory Naic home">
+        <img src="images/gallory-logo.png" alt="gallory" class="brand__logo" width="390" height="190" />
+      </a>
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle color theme"></button>
+        <a href="index.html" class="btn btn--ghost btn--sm">Back to home</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="auth-wrap">
+    <div class="panel stack-lg">
+      <!-- Already signed-in banner -->
+      <div id="already-signed-in" class="panel panel--alt stack-sm hidden" style="padding:0.95rem 1rem;">
+        <p style="margin:0;font-size:0.9rem;">
+          You are signed in as <strong id="asi-name"></strong> (<span id="asi-role" class="mono"></span>).
+        </p>
+        <div class="row-wrap">
+          <a id="asi-portal" href="index.html" class="btn btn--dark btn--ui btn--sm">Open my portal</a>
+          <button type="button" id="asi-logout" class="btn btn--ghost btn--ui btn--sm">Sign out &amp; switch</button>
+        </div>
+      </div>
+
+      <div class="stack-sm">
+        <h1 id="auth-title" class="h2">Sign in</h1>
+        <p id="auth-sub" class="help-note">
+          One sign-in for customers, admins, and super admins. You will be redirected to your portal automatically.
+        </p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Account mode" style="width:100%;">
+        <button type="button" role="tab" class="tab-btn is-active" data-mode="login" aria-selected="true" aria-controls="login-form" style="flex:1;">Sign in</button>
+        <button type="button" role="tab" class="tab-btn" data-mode="register" aria-selected="false" aria-controls="register-form" style="flex:1;">Create account</button>
+      </div>
+
+      <!-- Unified Single Login Form -->
+      <form id="login-form" role="tabpanel" class="stack-md" novalidate>
+        <div class="field">
+          <label for="login-email">Gmail address</label>
+          <input type="email" id="login-email" name="email" class="input" autocomplete="email" inputmode="email" placeholder="you@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="login-password" name="password" class="input" autocomplete="current-password" placeholder="Enter your password" required />
+            <button type="button" class="pw-toggle" data-pw-toggle="login-password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <p id="login-error" class="field-error hidden" role="alert"></p>
+        <button type="submit" id="login-submit" class="btn btn--ui btn--full">Sign in</button>
+
+        <div class="panel panel--alt stack-sm" style="padding:0.65rem 0.7rem;">
+          <p class="mono muted" style="margin:0 0.25rem;font-size:0.72rem;font-weight:600;">Quick demo sign in (one click)</p>
+          <button type="button" class="demo-row" data-quick-login="superadmin@gmail.com:super123">
+            <span>Super Admin</span><span>superadmin@gmail.com</span>
+          </button>
+          <button type="button" class="demo-row" data-quick-login="admin@gmail.com:admin123">
+            <span>Admin</span><span>admin@gmail.com</span>
+          </button>
+          <button type="button" class="demo-row" data-quick-login="customer@gmail.com:customer123">
+            <span>Customer</span><span>customer@gmail.com</span>
+          </button>
+        </div>
+
+        <p class="help-note" style="text-align:center;font-size:0.75rem;">
+          By signing in, you agree to our
+          <button type="button" class="inline-link" data-open-legal="terms">Terms of Use</button>
+          and
+          <button type="button" class="inline-link" data-open-legal="privacy">Privacy Policy</button>.
+        </p>
+      </form>
+
+      <!-- Create Account Form (Pending Approval) -->
+      <form id="register-form" role="tabpanel" class="stack-md hidden" novalidate>
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input type="text" id="reg-name" name="fullName" class="input" autocomplete="name" placeholder="Juan Dela Cruz" required />
+        </div>
+        <div class="field">
+          <label for="reg-email">Gmail address</label>
+          <input type="email" id="reg-email" name="email" class="input" autocomplete="email" inputmode="email" placeholder="you@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="reg-role">Account type</label>
+          <select id="reg-role" name="role" class="select">
+            <option value="customer">Customer (loyalty card and order ahead)</option>
+            <option value="admin">Admin / Staff (POS access)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="reg-password" name="password" class="input" autocomplete="new-password" placeholder="At least 6 characters" required />
+            <button type="button" class="pw-toggle" data-pw-toggle="reg-password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-confirm">Confirm password</label>
+          <div class="pw-wrap">
+            <input type="password" id="reg-confirm" name="confirmPassword" class="input" autocomplete="new-password" placeholder="Re-enter password" required />
+            <button type="button" class="pw-toggle" data-pw-toggle="reg-confirm" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <label class="row-wrap" style="align-items:flex-start;gap:0.55rem;font-size:0.8125rem;cursor:pointer;">
+          <input type="checkbox" id="reg-terms" name="acceptedTerms" required style="margin-top:0.2rem;flex-shrink:0;" />
+          <span class="muted" style="line-height:1.45;">
+            I have read and agree to the
+            <button type="button" class="inline-link" data-open-legal="terms">Terms of Use</button>
+            and
+            <button type="button" class="inline-link" data-open-legal="privacy">Privacy Policy</button>
+            (RA 10173 — Data Privacy Act of 2012).
+          </span>
+        </label>
+        <p id="reg-error" class="field-error hidden" role="alert"></p>
+        <p id="reg-ok" class="field-ok hidden" role="status"></p>
+        <button type="submit" id="reg-submit" class="btn btn--teal btn--ui btn--full">Submit for approval</button>
+        <p class="help-note">New accounts stay pending until an Admin or Super Admin approves them.</p>
+      </form>
+    </div>
+  </main>
+
+  <!-- Terms of Use & Privacy Policy Modal (aligned with RA 10173 / DICT & NPC guidelines) -->
+  <div id="legal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="modal-card stack-md" style="max-width:620px;max-height:85vh;display:flex;flex-direction:column;">
+      <div class="row-between">
+        <div>
+          <p class="eyebrow" style="margin:0;">Gallory Naic · Legal</p>
+          <h2 id="legal-modal-title" class="h3">Terms of Use &amp; Privacy Policy</h2>
+        </div>
+        <button type="button" id="legal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Policy document" style="width:100%;">
+        <button type="button" role="tab" class="tab-btn is-active" data-legal-tab="terms" aria-selected="true" style="flex:1;">Terms of Use</button>
+        <button type="button" role="tab" class="tab-btn" data-legal-tab="privacy" aria-selected="false" style="flex:1;">Privacy Policy</button>
+      </div>
+
+      <div class="legal-body" style="overflow-y:auto;padding-right:0.35rem;font-size:0.875rem;line-height:1.6;">
+        <div id="legal-terms" class="stack-sm">
+          <p class="muted" style="font-size:0.75rem;">Effective: December 2026</p>
+          <p><strong>1. Acceptance &amp; Account Approval.</strong> By creating an account or using the Gallory Naic website, digital loyalty card, order-ahead system, or piercing scheduler, you agree to these Terms of Use. New registrations remain pending until approved by an authorized Admin or Super Admin.</p>
+          <p><strong>2. Account Responsibility.</strong> You must register with your own valid <code>@gmail.com</code> address and provide accurate information. Keep your password confidential. Do not impersonate another person or attempt to access another customer's account.</p>
+          <p><strong>3. Digital Loyalty Card &amp; Rewards.</strong> Only eligible drinks earn stamps (1 drink = 1 stamp). The 5th stamp unlocks 1 Free Waffle (one-time claim per card, no reset). The 10th stamp unlocks 1 Free Drink (one-time claim); claiming it saves a snapshot of your card, resets it to 0/10, and expires any unclaimed reward from that card. Stamps and vouchers are non-transferable and have no cash value.</p>
+          <p><strong>4. Order Ahead, Seating &amp; GCash Payments.</strong> Advance orders are prepared for your selected pick-up or arrival time. Dine-in seat reservations (<code>C-01</code> to <code>C-24</code>) apply to active orders on the same day. Any uploaded GCash screenshot must be genuine proof of payment and is subject to counter verification.</p>
+          <p><strong>5. Piercing Schedule Requests.</strong> Calendar availability is managed solely by the Super Admin. Submitted piercing requests remain pending until reviewed and approved.</p>
+          <p><strong>6. Acceptable Use.</strong> You agree not to misuse this platform, upload malicious files, submit fraudulent payment proofs or requests, scrape data, or attempt unauthorized access or interference with system operations. Violations may result in account suspension or rejection.</p>
+          <p><strong>7. Intellectual Property &amp; Updates.</strong> All Gallory Naic logos, photography, menu descriptions, and platform content belong to Gallory Naic. We may update these terms as needed; continued use of the platform signifies acceptance of any updates.</p>
+        </div>
+
+        <div id="legal-privacy" class="stack-sm hidden">
+          <p class="muted" style="font-size:0.75rem;">Aligned with Republic Act No. 10173 (Data Privacy Act of 2012), its IRR, and DICT / NPC guidelines.</p>
+          <p><strong>1. Statement of Policy.</strong> Gallory Naic is committed to protecting and respecting your personal data in accordance with Republic Act No. 10173 (Data Privacy Act of 2012), its Implementing Rules and Regulations (IRR), and issuances of the National Privacy Commission (NPC).</p>
+          <p><strong>2. Information We Collect.</strong> We collect only the personal information necessary to deliver our services: your full name, <code>@gmail.com</code> address, account role, and hashed password; loyalty card activity (member code, stamps, vouchers, and saved card snapshots); advance orders (items, preferred time, dine-in seat, notes, and optional GCash payment proof); piercing schedule requests; and anonymous device telemetry (hashed IP/browser fingerprint and visit counts).</p>
+          <p><strong>3. Purpose &amp; Use of Information.</strong> Your data is used strictly to verify and approve accounts, authenticate logins, manage your digital loyalty card and rewards, fulfill pick-up and dine-in orders, verify GCash payments, process piercing schedule requests, generate store analytics, and protect the security of the platform.</p>
+          <p><strong>4. Data Sharing &amp; Disclosure.</strong> We do not sell, rent, or trade your personal information. Access is restricted to authorized Gallory Naic staff (Admin and Super Admin) strictly for operational purposes, or when disclosure is required by law or lawful order.</p>
+          <p><strong>5. Security Measures &amp; Retention.</strong> We maintain organizational, physical, and technical safeguards against unauthorized access, loss, or misuse, including salted <code>scrypt</code> password hashing, <code>HttpOnly</code> session cookies with 7-day expiry, role-based access control, rate limiting, and protected upload storage. Data is retained only while your account is active or as required for store transaction records.</p>
+          <p><strong>6. Your Rights as a Data Subject.</strong> Under RA 10173, you have the right to be informed, to access your personal data, to object to processing, to request correction/rectification of inaccurate data, to request erasure or blocking, to data portability, to be indemnified for damages, and to file a complaint with the National Privacy Commission (NPC).</p>
+          <p><strong>7. Cookies &amp; Analytics.</strong> We use strictly necessary <code>HttpOnly</code> cookies to keep you signed in and to count anonymous unique-device visitors. No third-party advertising trackers are used.</p>
+          <p><strong>8. Contact &amp; Privacy Concerns.</strong> For data access, correction, deletion requests, or privacy inquiries, contact us at <a href="mailto:gallorytattooandcoffee@gmail.com" style="color:var(--ink);text-decoration:underline;">gallorytattooandcoffee@gmail.com</a> or visit Gallory Naic, Ibayo Silangan, Naic, Cavite (beside Luminescence and Villaluz Decor, near Alfamart).</p>
+        </div>
+      </div>
+
+      <div class="row-between" style="flex-wrap:wrap;">
+        <button type="button" id="legal-agree" class="btn btn--teal btn--ui btn--sm hidden">I agree &amp; close</button>
+        <button type="button" id="legal-done" class="btn btn--ghost btn--ui btn--sm" style="margin-left:auto;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

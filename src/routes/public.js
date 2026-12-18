@@ -1,0 +1,101 @@
+'use strict';
+
+const express = require('express');
+const { DB_CONFIG, TOTAL_CHAIRS, HERO_IMG_DIR, CAROUSEL_IMG_DIR } = require('../config');
+const { listImagesIn, formatMenuRow, formatTime12h, allocateChairs } = require('../helpers');
+const { pool, getReservedChairsSet } = require('../db');
+const { trackDeviceVisitor } = require('../telemetry');
+
+const router = express.Router();
+
+router.get('/api/health', async (_req, res) => {
+  const [rows] = await pool.query('SELECT 1 AS ok');
+  res.json({ ok: rows[0].ok === 1, database: DB_CONFIG.database });
+});
+
+router.get('/api/telemetry', async (req, res, next) => {
+  try {
+    await trackDeviceVisitor(req, res);
+    const [[tot]] = await pool.query('SELECT COUNT(*) AS c FROM visitors');
+    const [[act]] = await pool.query('SELECT COUNT(*) AS c FROM visitors WHERE last_seen >= NOW() - INTERVAL 60 SECOND');
+    const [[today]] = await pool.query('SELECT COUNT(*) AS c FROM visitors WHERE DATE(last_seen) = CURDATE()');
+    const [calRows] = await pool.query(
+      'SELECT status, hours_label, note FROM piercing_calendar WHERE slot_date = CURDATE() LIMIT 1'
+    );
+    const cal = calRows[0] || null;
+    const status = cal && ['open', 'closed', 'store_closed'].includes(cal.status) ? cal.status : 'open';
+    res.json({
+      ok: true,
+      totalVisitors: Number(tot.c),
+      activeVisitors: Number(act.c),
+      todayVisitors: Number(today.c),
+      storeStatus: {
+        status,
+        isClosed: status === 'store_closed',
+        hoursLabel: cal ? (cal.hours_label || '') : '',
+        note: cal ? (cal.note || '') : ''
+      },
+      serverTime: new Date().toISOString()
+    });
+  } catch (err) { next(err); }
+});
+
+router.get('/api/gallery', (_req, res) => {
+  const heroes = listImagesIn(HERO_IMG_DIR, 'images/hero');
+  const carousel = listImagesIn(CAROUSEL_IMG_DIR, 'images/carousel');
+  res.json({ ok: true, hero: heroes[0] || carousel[0] || null, carousel });
+});
+
+router.get('/api/seats', async (_req, res, next) => {
+  try {
+    const taken = await getReservedChairsSet(pool);
+    res.json({
+      ok: true,
+      totalChairs: TOTAL_CHAIRS,
+      reservedChairs: Array.from(taken).sort(),
+      availableCount: Math.max(0, TOTAL_CHAIRS - taken.size)
+    });
+  } catch (err) { next(err); }
+});
+
+router.get('/api/menu', async (_req, res, next) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const [rows] = await pool.query(
+      'SELECT * FROM menu_items WHERE is_active = 1 ORDER BY sort_order ASC, name ASC'
+    );
+    res.json({ ok: true, menu: rows.map(formatMenuRow) });
+  } catch (err) { next(err); }
+});
+
+router.get('/api/bestsellers', async (_req, res, next) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const [rows] = await pool.query(`
+      SELECT m.*, COALESCE(SUM(si.qty), 0) AS total_sold
+      FROM menu_items m
+      INNER JOIN sale_items si ON si.item_id = m.id AND si.unit_price > 0
+      WHERE m.is_active = 1
+      GROUP BY m.id
+      ORDER BY total_sold DESC, m.sort_order ASC
+      LIMIT 6
+    `);
+    if (rows.length >= 3) {
+      return res.json({
+        ok: true,
+        hasSalesData: true,
+        items: rows.map((r) => ({ ...formatMenuRow(r), totalSold: Number(r.total_sold) }))
+      });
+    }
+    const [fallback] = await pool.query(
+      'SELECT * FROM menu_items WHERE is_active = 1 ORDER BY sort_order ASC LIMIT 6'
+    );
+    res.json({
+      ok: true,
+      hasSalesData: false,
+      items: fallback.map((r) => ({ ...formatMenuRow(r), totalSold: 0 }))
+    });
+  } catch (err) { next(err); }
+});
+
+module.exports = router;

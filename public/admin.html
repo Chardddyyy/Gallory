@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin POS — Gallory Naic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a href="index.html" class="brand" aria-label="Gallory Naic home">
+        <img src="images/gallory-logo.png" alt="gallory" class="brand__logo" width="390" height="190" />
+        <span class="brand__place">Admin POS</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="admin.html" class="nav-link" data-nav="admin">POS Terminal</a>
+      </nav>
+
+      <div class="nav-actions nav-actions--desktop">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle color theme"></button>
+        <div id="nav-session-slot" class="nav-actions"></div>
+      </div>
+
+      <div class="nav-actions nav-actions--mobile">
+        <button type="button" class="icon-btn nav-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
+        <button type="button" id="nav-toggle" class="icon-btn nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="admin.html" class="nav-link">POS Terminal</a>
+    <hr class="divider" />
+    <div id="mobile-session-slot"></div>
+  </nav>
+
+  <main id="main-content" class="wrap app-page">
+    <!-- Admin Auth Gate -->
+    <section id="admin-gate" class="auth-wrap hidden" style="margin-top:2rem;">
+      <div class="panel stack-lg">
+        <div class="stack-sm">
+          <p class="eyebrow" style="margin:0;">Staff access required</p>
+          <h1 class="h2">Admin POS sign in</h1>
+          <p class="help-note">Sign in with an approved Admin account to access the POS terminal.</p>
+        </div>
+        <a href="login.html" class="btn btn--teal btn--ui btn--full">Go to sign in</a>
+      </div>
+    </section>
+
+    <!-- Authenticated Admin Workspace -->
+    <div id="admin-app" class="hidden">
+      <div class="app-head">
+        <div>
+          <p class="eyebrow" style="margin-bottom:0.35rem;">Counter terminal</p>
+          <h1 class="h2">Barista &amp; Cashier POS</h1>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="POS steps">
+          <button type="button" role="tab" class="tab-btn is-active" data-atab="checkin" aria-selected="true">1. Check-in</button>
+          <button type="button" role="tab" class="tab-btn" data-atab="pos" aria-selected="false">2. POS</button>
+          <button type="button" role="tab" class="tab-btn" data-atab="queue" aria-selected="false">
+            Pre-orders <span id="queue-badge" class="badge hidden">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-atab="approvals" aria-selected="false">
+            Approvals <span id="approvals-badge" class="badge hidden">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-atab="piercing" aria-selected="false">
+            Calendar <span id="adm-piercing-badge" class="badge hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Prep-Time Alert Banner (visible across all tabs) -->
+      <div id="prep-alert-banner" class="prep-banner hidden" role="alert" aria-live="assertive"></div>
+
+      <!-- Today's Loyalty & Redemption Summary (Admin view) -->
+      <div class="grid-4" style="margin-bottom:1.5rem;" aria-label="Today's counter loyalty counters">
+        <div class="kpi">
+          <span class="kpi__label">Drinks sold today</span>
+          <strong id="adm-drinks-today" class="kpi__value mono">0</strong>
+          <span id="adm-drinks-split" class="kpi__sub">0 member · 0 walk-in</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi__label">Stamps issued today</span>
+          <strong id="adm-stamps-today" class="kpi__value mono">0</strong>
+          <span id="adm-stamps-sub" class="kpi__sub">From completed orders</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi__label">Rewards redeemed today</span>
+          <strong id="adm-redeem-today" class="kpi__value mono">0</strong>
+          <span id="adm-redeem-split" class="kpi__sub">0 waffle · 0 drink</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi__label">All-time rewards redeemed</span>
+          <strong id="adm-redeem-all" class="kpi__value mono">0</strong>
+          <span id="adm-redeem-all-sub" class="kpi__sub">0 waffle · 0 drink</span>
+        </div>
+      </div>
+
+      <!-- STEP 1: PRE-POS CUSTOMER CHECK-IN (OPTIONAL NAME + VOUCHERS/STAMPS) -->
+      <section id="atab-checkin" class="stack-lg">
+        <div class="pos-layout">
+          <div class="panel stack-lg">
+            <div class="stack-sm">
+              <h2 class="h3">Step 1: Enter customer name before POS</h2>
+              <p class="help-note">
+                Search or type a customer's name to check their stamp card or redeem an earned voucher before opening the register. Leave blank for a walk-in customer without an account.
+              </p>
+            </div>
+
+            <div class="field">
+              <div class="row-between">
+                <label for="checkin-name">Customer name (optional)</label>
+                <button type="button" id="checkin-clear-btn" class="help-note hidden" style="background:none;border:none;text-decoration:underline;cursor:pointer;">Clear</button>
+              </div>
+              <input
+                type="text"
+                id="checkin-name"
+                class="input"
+                list="checkin-customers-list"
+                autocomplete="off"
+                placeholder="Search registered customer (name, code, or Gmail) or leave blank..."
+              />
+              <datalist id="checkin-customers-list"></datalist>
+              <p id="checkin-not-found" class="field-error hidden" role="alert"></p>
+            </div>
+
+            <!-- Customer Loyalty Status & Pre-POS Voucher/Stamp Actions -->
+            <div id="checkin-status" class="panel panel--alt stack-md hidden">
+              <div class="row-between">
+                <div>
+                  <strong id="cs-name" style="font-size:1.1rem;display:block;"></strong>
+                  <span id="cs-sub" class="mono muted" style="font-size:0.75rem;"></span>
+                </div>
+                <span id="cs-stamps" class="badge badge--teal" style="height:28px;padding:0 0.7rem;">0 / 10 stamps</span>
+              </div>
+
+              <!-- Redeem vouchers now -->
+              <div class="grid-2">
+                <div class="panel stack-sm" style="padding:0.85rem;">
+                  <div class="row-between" style="font-size:0.8125rem;">
+                    <span class="muted">Free waffles</span>
+                    <strong id="cs-waffles" class="mono">0</strong>
+                  </div>
+                  <button type="button" id="cs-redeem-waffle" class="btn btn--dark btn--ui btn--sm btn--full" disabled>Redeem 1 Free Waffle</button>
+                </div>
+                <div class="panel stack-sm" style="padding:0.85rem;">
+                  <div class="row-between" style="font-size:0.8125rem;">
+                    <span class="muted">Free drinks</span>
+                    <strong id="cs-drinks" class="mono">0</strong>
+                  </div>
+                  <button type="button" id="cs-redeem-drink" class="btn btn--ui btn--sm btn--full" disabled>Redeem 1 Free Drink</button>
+                </div>
+              </div>
+
+              <!-- Attach voucher toggle for upcoming POS order -->
+              <div id="cs-attach-box" class="stack-sm hidden">
+                <p class="mono muted" style="font-size:0.75rem;font-weight:600;margin:0;">Or attach voucher to upcoming POS order</p>
+                <label id="cs-attach-w-wrap" class="row-wrap hidden" style="font-size:0.875rem;cursor:pointer;">
+                  <input type="checkbox" id="cs-attach-waffle" />
+                  <span>Include 1 Free Waffle on this order</span>
+                </label>
+                <label id="cs-attach-d-wrap" class="row-wrap hidden" style="font-size:0.875rem;cursor:pointer;">
+                  <input type="checkbox" id="cs-attach-drink" />
+                  <span>Include 1 Free Drink on this order</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Proceed buttons -->
+            <div class="row-wrap">
+              <button type="button" id="proceed-pos-btn" class="btn btn--teal btn--ui btn--full">
+                Continue to POS as Walk-in Guest (No account)
+              </button>
+            </div>
+          </div>
+
+          <!-- Side panel: Quick reminder & pending pre-orders preview -->
+          <div class="stack-md">
+            <div class="panel stack-sm">
+              <h3 class="h3">Loyalty rules</h3>
+              <ul class="menu-rows" style="font-size:0.875rem;">
+                <li><span>Customer name</span><span class="mono">Optional</span></li>
+                <li><span>Stamp-eligible items</span><span class="mono">Drinks only</span></li>
+                <li><span>5th stamp reward</span><span class="mono">Free waffle</span></li>
+                <li><span>10th stamp reward</span><span class="mono">Free drink</span></li>
+                <li><span>When stamps apply</span><span class="mono">On order complete</span></li>
+              </ul>
+            </div>
+
+            <div class="panel stack-sm">
+              <div class="row-between">
+                <h3 class="h3">Pending pre-orders</h3>
+                <button type="button" id="open-queue-btn" class="btn btn--ghost btn--ui btn--sm">View all</button>
+              </div>
+              <div id="checkin-queue-preview" class="stack-sm"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: POS REGISTER -->
+      <section id="atab-pos" class="hidden stack-lg">
+        <!-- Active Customer Session Strip -->
+        <div class="panel panel--alt row-between" style="flex-wrap:wrap;padding:0.85rem 1.25rem;">
+          <div class="row-wrap">
+            <span id="pos-cust-badge" class="badge">Walk-in Guest</span>
+            <span id="pos-cust-info" class="muted" style="font-size:0.875rem;">No loyalty account attached · 0 stamps will be added</span>
+          </div>
+          <button type="button" id="pos-change-cust-btn" class="btn btn--ghost btn--ui btn--sm">Change / Check-in customer</button>
+        </div>
+
+        <!-- Pre-Order Fulfilling Strip -->
+        <div id="pos-preorder-banner" class="panel panel--teal row-between hidden" style="flex-wrap:wrap;padding:0.85rem 1.25rem;">
+          <div>
+            <strong id="pos-po-title" class="mono"></strong>
+            <span id="pos-po-meta" style="font-size:0.875rem;margin-left:0.65rem;"></span>
+          </div>
+          <button type="button" id="pos-po-detach" class="btn btn--light btn--ui btn--sm">Cancel pre-order load</button>
+        </div>
+
+        <div class="pos-layout">
+          <!-- Left: Menu Pad -->
+          <div class="panel stack-md">
+            <div class="panel-head">
+              <h2 class="h3">Menu pad</h2>
+              <span class="mono muted" style="font-size:0.75rem;">Tap to add</span>
+            </div>
+
+            <div class="chip-list" id="pos-cat-filters" role="group" aria-label="Filter POS menu">
+              <button type="button" class="chip is-selected" data-pcat="All">All</button>
+              <button type="button" class="chip" data-pcat="Drinks">Drinks (+1 stamp)</button>
+              <button type="button" class="chip" data-pcat="Waffles">Waffles</button>
+              <button type="button" class="chip" data-pcat="Mains">Mains</button>
+              <button type="button" class="chip" data-pcat="Snacks">Snacks</button>
+            </div>
+
+            <div id="pos-menu-grid" class="pad-grid"></div>
+          </div>
+
+          <!-- Right: Current Order & Checkout -->
+          <div class="panel pos-cart stack-md">
+            <div class="panel-head">
+              <h2 class="h3">Current order</h2>
+              <button type="button" id="pos-clear-cart" class="help-note" style="background:none;border:none;text-decoration:underline;cursor:pointer;">Clear cart</button>
+            </div>
+
+            <div id="pos-cart-list" class="cart-list"></div>
+
+            <!-- Voucher attachment toggles inside POS -->
+            <div id="pos-voucher-box" class="panel panel--alt stack-sm hidden" style="padding:0.75rem;">
+              <p class="mono" style="font-size:0.75rem;font-weight:600;margin:0;">Redeem voucher on this order</p>
+              <label id="pv-w-wrap" class="row-wrap hidden" style="font-size:0.875rem;cursor:pointer;">
+                <input type="checkbox" id="pv-waffle" />
+                <span>Free Waffle (₱0, no stamp)</span>
+              </label>
+              <label id="pv-d-wrap" class="row-wrap hidden" style="font-size:0.875rem;cursor:pointer;">
+                <input type="checkbox" id="pv-drink" />
+                <span>Free Drink (₱0, no stamp)</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="pos-payment">Payment method</label>
+              <select id="pos-payment" class="select">
+                <option value="Cash">Cash</option>
+                <option value="GCash">GCash</option>
+                <option value="Card">Card</option>
+              </select>
+            </div>
+
+            <!-- Automatic Stamp Computation -->
+            <div class="panel panel--alt" style="padding:0.85rem;">
+              <div class="summary-row" style="font-size:0.875rem;">
+                <span class="muted">Drinks (stamp-eligible)</span>
+                <span id="pos-drinks-qty" class="mono">0</span>
+              </div>
+              <div class="summary-row" style="font-size:0.875rem;">
+                <span class="muted">Food items (no stamp)</span>
+                <span id="pos-food-qty" class="mono">0</span>
+              </div>
+              <div class="summary-row" style="font-size:0.875rem;">
+                <span class="muted">Stamps to add</span>
+                <span id="pos-stamps-add" class="mono" style="font-weight:700;color:var(--accent);">+0</span>
+              </div>
+              <div id="pos-milestone-row" class="summary-row hidden" style="font-size:0.8125rem;color:var(--teal);font-weight:600;">
+                <span>Card update</span>
+                <span id="pos-milestone-text" class="mono"></span>
+              </div>
+              <div class="summary-row summary-row--total">
+                <span>Order total</span>
+                <span id="pos-total" class="mono">₱0</span>
+              </div>
+            </div>
+
+            <button type="button" id="pos-complete-btn" class="btn btn--ui btn--full">Complete order</button>
+          </div>
+        </div>
+
+        <!-- Recent Counter Activity -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="h3">Recent counter transactions</h2>
+            <span id="pos-recent-count" class="mono muted" style="font-size:0.75rem;">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Loyalty</th>
+                  <th>Payment</th>
+                  <th style="text-align:right;">Total</th>
+                  <th style="text-align:right;">Time</th>
+                </tr>
+              </thead>
+              <tbody id="pos-recent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INCOMING PRE-ORDERS QUEUE -->
+      <section id="atab-queue" class="hidden">
+        <div class="panel">
+          <div class="panel-head" style="flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <h2 class="h3">Incoming customer pre-orders</h2>
+              <p class="help-note">Automatically sorted by earliest pick-up or arrival time. Orders due soon move to the top and alert the counter.</p>
+            </div>
+            <div class="row-wrap" style="align-items:center;">
+              <label for="prep-lead-select" class="mono muted" style="font-size:0.75rem;white-space:nowrap;">Alert before</label>
+              <select id="prep-lead-select" class="select" style="width:auto;min-height:36px;padding:0.25rem 0.6rem;font-size:0.8125rem;">
+                <option value="15">15 mins</option>
+                <option value="20" selected>20 mins</option>
+                <option value="30">30 mins</option>
+                <option value="45">45 mins</option>
+              </select>
+              <button type="button" id="prep-sound-btn" class="btn btn--ghost btn--ui btn--sm">Sound: On</button>
+              <button type="button" id="prep-notif-btn" class="btn btn--ghost btn--ui btn--sm hidden">Enable notifications</button>
+            </div>
+          </div>
+          <div id="queue-list" class="stack-md"></div>
+        </div>
+      </section>
+      <!-- TAB 4: ACCOUNT APPROVALS -->
+      <section id="atab-approvals" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Account approvals</h2>
+              <p class="help-note">Approve or decline pending account registrations before they can sign in.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Registered</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PIERCING SCHEDULE (READ-ONLY) -->
+      <section id="atab-piercing" class="hidden stack-lg">
+        <div class="cal-layout">
+          <div class="panel">
+            <div class="cal-head">
+              <div>
+                <h2 class="h3" style="margin:0;">Piercing &amp; store calendar</h2>
+                <p id="a-prc-month-label" class="mono muted" style="font-size:0.75rem;margin:0.15rem 0 0;">View only · managed by Super Admin</p>
+              </div>
+              <div class="row-wrap">
+                <button type="button" id="a-prc-prev" class="btn btn--ghost btn--ui btn--sm">Prev</button>
+                <button type="button" id="a-prc-next" class="btn btn--ghost btn--ui btn--sm">Next</button>
+              </div>
+            </div>
+            <div id="a-prc-calendar"></div>
+            <div class="cal-legend">
+              <span><span class="cal-tag cal-tag--warn">req</span> Pending</span>
+              <span><span class="cal-tag cal-tag--ok">ok</span> Approved</span>
+              <span><span class="cal-tag cal-tag--closed">No piercing</span> Store open</span>
+              <span><span class="cal-tag cal-tag--store-closed">Store closed</span> Whole store closed</span>
+              <span>Unmarked dates are open by default</span>
+            </div>
+          </div>
+
+          <div class="panel stack-md">
+            <div>
+              <h2 class="h3" style="margin:0;">Day details</h2>
+              <p class="help-note">Read-only view. Only a Super Admin can edit dates or approve requests.</p>
+            </div>
+            <div id="a-prc-day-detail" class="panel panel--alt help-note" style="padding:0.85rem;">
+              Select a date to view schedule status and appointments.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="h3">Piercing schedule requests</h2>
+              <p class="help-note">Read-only list of customer requests and approved appointments.</p>
+            </div>
+            <span class="badge">View only</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; time</th>
+                  <th>Customer</th>
+                  <th>Placement</th>
+                  <th>Notes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="a-prc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="modal-card stack-md">
+      <div class="row-between">
+        <div>
+          <p class="eyebrow" style="margin:0;">Order completed</p>
+          <h2 id="receipt-title" class="h3">Receipt</h2>
+        </div>
+        <span id="rc-id" class="stamp-card__code">SL-1001</span>
+      </div>
+      <div id="rc-body" class="stack-sm"></div>
+      <hr class="divider" />
+      <div class="row-wrap">
+        <button type="button" id="rc-new-btn" class="btn btn--teal btn--ui btn--full">New order (Back to Check-in)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

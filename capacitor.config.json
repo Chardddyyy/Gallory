@@ -1,0 +1,12 @@
+{
+  "appId": "com.gallorynaic.app",
+  "appName": "Gallory Naic",
+  "webDir": "www",
+  "server": {
+    "url": "http://192.168.1.145:3000",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
