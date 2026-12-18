@@ -26,6 +26,12 @@ if (IS_VERCEL) {
     if (req.path === '/api/gallery' || (!req.path.startsWith('/api/') && !['/customer', '/customer.html', '/admin', '/admin.html', '/superadmin', '/superadmin.html', '/js/customer.js', '/js/admin.js', '/js/superadmin.js'].includes(req.path) && !req.path.startsWith('/images/proofs') && !req.path.startsWith('/images/cards'))) {
       return next();
     }
+    if (IS_VERCEL && !process.env.DB_HOST) {
+      return res.status(503).json({
+        ok: false,
+        error: 'Database not configured. Add DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, and DB_SSL=true in Vercel Settings > Environment Variables (Production), then Redeploy.'
+      });
+    }
     if (!dbInitPromise) {
       dbInitPromise = initDatabase().catch((err) => {
         dbInitPromise = null;
@@ -87,4 +93,6 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, startServer };
+app.app = app;
+app.startServer = startServer;
+module.exports = app;

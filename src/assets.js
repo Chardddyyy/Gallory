@@ -91,6 +91,13 @@ function sendAllowedAsset(req, res, relPath) {
     res.setHeader('Cache-Control', 'no-store');
   }
 
+  const fullPath = path.join(PUBLIC_DIR, relPath);
+  if (!fs.existsSync(fullPath)) {
+    if (IS_VERCEL && relPath === 'index.html' && req.path === '/') {
+      return res.redirect(302, '/index.html');
+    }
+    return res.status(404).send('Not found');
+  }
   const ext = path.extname(relPath);
   res.setHeader('Content-Type', MIME_MAP[ext] || 'application/octet-stream');
   res.send(getServedAsset(relPath));
