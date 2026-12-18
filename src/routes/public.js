@@ -40,10 +40,26 @@ router.get('/api/telemetry', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+const FALLBACK_CAROUSEL = [
+  'images/carousel/01-storefront.jpg',
+  'images/carousel/02-seating-bar.jpg',
+  'images/carousel/03-dining-lanterns.jpg',
+  'images/carousel/04-coffee-art-corner.jpg',
+  'images/carousel/05-golden-blinds.jpg',
+  'images/carousel/06-espresso-machine.jpg',
+  'images/carousel/07-iced-coasters.jpg',
+  'images/carousel/08-shelf-merch.png',
+  'images/carousel/09-food-spread.jpg',
+  'images/carousel/10-lasagna-drinks.jpg',
+  'images/carousel/11-community.jpg',
+  'images/carousel/12-tattoo-station.jpg'
+];
+
 router.get('/api/gallery', (_req, res) => {
   const heroes = listImagesIn(HERO_IMG_DIR, 'images/hero');
-  const carousel = listImagesIn(CAROUSEL_IMG_DIR, 'images/carousel');
-  res.json({ ok: true, hero: heroes[0] || carousel[0] || null, carousel });
+  let carousel = listImagesIn(CAROUSEL_IMG_DIR, 'images/carousel');
+  if (carousel.length === 0) carousel = FALLBACK_CAROUSEL;
+  res.json({ ok: true, hero: heroes[0] || 'images/hero/hero-counter.jpg', carousel });
 });
 
 router.get('/api/seats', async (_req, res, next) => {

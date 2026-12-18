@@ -23,7 +23,7 @@ app.use(securityHeaders);
 if (IS_VERCEL) {
   let dbInitPromise = null;
   app.use((req, res, next) => {
-    if (!req.path.startsWith('/api/') && !['/customer', '/customer.html', '/admin', '/admin.html', '/superadmin', '/superadmin.html', '/js/customer.js', '/js/admin.js', '/js/superadmin.js'].includes(req.path) && !req.path.startsWith('/images/proofs') && !req.path.startsWith('/images/cards')) {
+    if (req.path === '/api/gallery' || (!req.path.startsWith('/api/') && !['/customer', '/customer.html', '/admin', '/admin.html', '/superadmin', '/superadmin.html', '/js/customer.js', '/js/admin.js', '/js/superadmin.js'].includes(req.path) && !req.path.startsWith('/images/proofs') && !req.path.startsWith('/images/cards'))) {
       return next();
     }
     if (!dbInitPromise) {
