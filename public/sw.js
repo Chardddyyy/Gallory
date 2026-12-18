@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'gallory-naic-v47';
+const CACHE_NAME = 'gallory-naic-v48';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
