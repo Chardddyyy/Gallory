@@ -6,11 +6,11 @@ const express = require('express');
 const { PUBLIC_DIR, UPLOAD_MENU_DIR, INITIAL_MENU, INITIAL_USERS, upload } = require('../config');
 const {
   normalizeKey, slugifyId, parseJsonCol, hashPassword,
+  generateMemberCode, applyStamps, makeOrderId,
   formatMenuRow, formatCustomerRow, formatSaleRow
 } = require('../helpers');
-const { pool, ensureCustomer } = require('../db');
+const { pool } = require('../db');
 const { requireRole } = require('../middleware');
-const { executeCompleteSale } = require('../salesService');
 
 const router = express.Router();
 
@@ -131,22 +131,23 @@ router.get('/api/superadmin/dashboard', requireRole('superadmin'), async (req, r
     const [[pendRow]] = await pool.query("SELECT COUNT(*) AS c FROM users WHERE status = 'pending'");
     const [saleRows] = await pool.query(`SELECT * FROM sales ${where} ORDER BY created_at DESC LIMIT 500`);
     const [custRows] = await pool.query(`
-      SELECT c.*,
-             u.email AS user_email,
-             ls.created_at AS last_purchase_at,
-             ls.total AS last_purchase_total,
-             ls.items_json AS last_purchase_items
+      SELECT c.*, u.email AS user_email
       FROM customers c
-      LEFT JOIN users u ON u.customer_key = c.customer_key
-      LEFT JOIN sales ls ON ls.id = (
-        SELECT s2.id FROM sales s2
-        WHERE s2.customer_key = c.customer_key AND s2.source != 'voucher'
-        ORDER BY s2.created_at DESC, s2.id DESC
-        LIMIT 1
-      )
-      ORDER BY COALESCE(ls.created_at, c.updated_at) DESC
+      LEFT JOIN users u ON u.customer_key = c.customer_key AND u.role = 'customer'
+      ORDER BY c.updated_at DESC
       LIMIT 300
     `);
+    const [lastSaleRows] = await pool.query(`
+      SELECT customer_key, created_at, total, items_json
+      FROM sales
+      WHERE customer_key IS NOT NULL AND source != 'voucher'
+      ORDER BY created_at DESC, id DESC
+      LIMIT 1500
+    `);
+    const lastSaleMap = new Map();
+    for (const r of lastSaleRows) {
+      if (!lastSaleMap.has(r.customer_key)) lastSaleMap.set(r.customer_key, r);
+    }
     const [adjRows] = await pool.query(
       `SELECT h.id, h.customer_key, COALESCE(c.display_name, h.customer_key) AS customer_name,
               h.label, h.qty, h.created_by, h.created_at
@@ -187,17 +188,22 @@ router.get('/api/superadmin/dashboard', requireRole('superadmin'), async (req, r
       totalAllTimeSales: Number(countRow.total),
       pendingUsersCount: Number(pendRow.c),
       sales,
-      members: custRows.map((r) => {
-        const base = formatCustomerRow(r);
-        const lastItems = parseJsonCol(r.last_purchase_items, []);
-        return {
-          ...base,
-          email: r.user_email || '',
-          lastPurchaseAt: r.last_purchase_at || null,
-          lastPurchaseTotal: r.last_purchase_total != null ? Number(r.last_purchase_total) : 0,
-          lastPurchaseSummary: lastItems.map((i) => `${i.qty}x ${i.name}`).join(', ')
-        };
-      }),
+      members: custRows
+        .map((r) => {
+          const base = formatCustomerRow(r);
+          const ls = lastSaleMap.get(r.customer_key);
+          const lastItems = ls ? parseJsonCol(ls.items_json, []) : [];
+          return {
+            ...base,
+            email: r.user_email || '',
+            lastPurchaseAt: ls ? ls.created_at : null,
+            lastPurchaseTotal: ls && ls.total != null ? Number(ls.total) : 0,
+            lastPurchaseSummary: lastItems.map((i) => `${i.qty}x ${i.name}`).join(', '),
+            _sortTs: new Date((ls && ls.created_at) || r.updated_at || 0).getTime()
+          };
+        })
+        .sort((a, b) => b._sortTs - a._sortTs)
+        .map(({ _sortTs, ...m }) => m),
       reconciliation: {
         totalDrinksSold,
         memberDrinksSold,
@@ -461,20 +467,76 @@ router.post('/api/superadmin/seed', requireRole('superadmin'), async (_req, res,
       ['Carlo Reyes', 'carlo@gmail.com', 'password123', 'customer', 'pending'],
       ['Miguel Torres', 'miguel@gmail.com', 'password123', 'admin', 'pending']
     ];
-    for (const [fullName, email, password, role, status] of demoUsers) {
+    const userValues = demoUsers.map(([fullName, email, password, role, status]) => {
       const { salt, hash } = hashPassword(password);
       const cKey = role === 'customer' ? normalizeKey(fullName) : null;
-      await pool.query(
-        `INSERT IGNORE INTO users (full_name, email, password_salt, password_hash, role, status, approved_by, customer_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [fullName, email, salt, hash, role, status, status === 'approved' ? 'Super Admin' : null, cKey]
-      );
-      if (cKey && status === 'approved') {
-        await ensureCustomer(pool, fullName, cKey);
-      }
+      return [fullName, email, salt, hash, role, status, status === 'approved' ? 'Super Admin' : null, cKey];
+    });
+    await pool.query(
+      `INSERT IGNORE INTO users (full_name, email, password_salt, password_hash, role, status, approved_by, customer_key)
+       VALUES ?`,
+      [userValues]
+    );
+
+    const [[menuRows], [existingCustRows]] = await Promise.all([
+      pool.query('SELECT * FROM menu_items WHERE is_active = 1'),
+      pool.query('SELECT * FROM customers')
+    ]);
+    const menuMap = Object.fromEntries(menuRows.map((m) => [m.id, m]));
+    const custMap = new Map();
+    const usedCodes = new Set();
+    for (const c of existingCustRows) {
+      usedCodes.add(c.member_code);
+      custMap.set(c.customer_key, {
+        customer_key: c.customer_key,
+        display_name: c.display_name,
+        member_code: c.member_code,
+        stamps: Number(c.stamps) || 0,
+        card_number: Number(c.card_number) || 1,
+        waffle_claimed: Boolean(c.waffle_claimed),
+        free_waffles: Number(c.free_waffles) || 0,
+        free_drinks: Number(c.free_drinks) || 0,
+        lifetime_drinks: Number(c.lifetime_drinks) || 0,
+        total_spent: Number(c.total_spent) || 0,
+        order_count: Number(c.order_count) || 0,
+        dirty: false
+      });
     }
 
-    // 2. Seed realistic sales spread across the past 7 days
+    const nextCode = () => {
+      let code = generateMemberCode();
+      while (usedCodes.has(code)) code = generateMemberCode();
+      usedCodes.add(code);
+      return code;
+    };
+
+    const getOrCreateCust = (displayName) => {
+      const key = normalizeKey(displayName);
+      if (!key) return null;
+      if (!custMap.has(key)) {
+        custMap.set(key, {
+          customer_key: key,
+          display_name: displayName,
+          member_code: nextCode(),
+          stamps: 0,
+          card_number: 1,
+          waffle_claimed: false,
+          free_waffles: 0,
+          free_drinks: 0,
+          lifetime_drinks: 0,
+          total_spent: 0,
+          order_count: 0,
+          dirty: true
+        });
+      }
+      return custMap.get(key);
+    };
+
+    for (const [fullName, , , role, status] of demoUsers) {
+      if (role === 'customer' && status === 'approved') getOrCreateCust(fullName);
+    }
+
+    // 2. Seed realistic sales spread across the past 7 days (batched in one transaction)
     const now = Date.now();
     const hour = 3600 * 1000;
     const day = 24 * hour;
@@ -502,19 +564,162 @@ router.post('/api/superadmin/seed', requireRole('superadmin'), async (_req, res,
       { offset: -2 * hour, name: '', items: [{ id: 'caffe-latte', qty: 2 }, { id: 'katsu-karekare', qty: 1 }], pay: 'Cash', source: 'pos' },
       { offset: -1 * hour, name: 'Sample Customer', items: [{ id: 'oat-flat-white', qty: 2 }, { id: 'crispy-fries', qty: 1 }], pay: 'Card', source: 'preorder' }
     ];
+    const salesValues = [];
+    const saleItemsValues = [];
+    const historyValues = [];
+    const usedSaleIds = new Set();
+
     for (const e of entries) {
-      await executeCompleteSale({
-        customerName: e.name,
-        items: e.items,
-        paymentMethod: e.pay,
-        redeemWaffle: Boolean(e.redeemWaffle),
-        redeemDrink: Boolean(e.redeemDrink),
-        sourceOverride: e.source,
-        cashier: 'Cashier Admin',
-        createdAtOverride: new Date(now + e.offset)
-      });
+      const createdAt = new Date(now + e.offset);
+      const cleanName = String(e.name || '').trim();
+      const rec = cleanName ? getOrCreateCust(cleanName) : null;
+
+      let subtotal = 0;
+      let drinkCount = 0;
+      let foodCount = 0;
+      const normalizedItems = [];
+      for (const it of e.items) {
+        const m = menuMap[it.id];
+        if (!m || !it.qty) continue;
+        const price = Number(m.price);
+        const earns = Boolean(m.earns_stamp);
+        subtotal += price * it.qty;
+        if (earns) drinkCount += it.qty;
+        else foodCount += it.qty;
+        normalizedItems.push({ id: m.id, name: m.name, category: m.category, price, qty: it.qty, earnsStamp: earns });
+      }
+      if (normalizedItems.length === 0 && !e.redeemWaffle && !e.redeemDrink) continue;
+
+      let stampsAdded = 0;
+      let wafflesEarned = 0;
+      let drinksEarned = 0;
+      const vouchersRedeemed = [];
+      let cardUpdate = 'Walk-in (no stamps)';
+
+      if (rec) {
+        if (e.redeemWaffle && rec.free_waffles > 0 && !rec.waffle_claimed) {
+          rec.free_waffles = 0;
+          rec.waffle_claimed = true;
+          vouchersRedeemed.push('Free Waffle');
+          normalizedItems.push({ id: 'voucher-waffle', name: 'Free Waffle (Voucher)', category: 'Voucher', price: 0, qty: 1, earnsStamp: false });
+        }
+        if (e.redeemDrink && rec.free_drinks > 0) {
+          vouchersRedeemed.push('Free Drink');
+          normalizedItems.push({ id: 'voucher-drink', name: 'Free Drink (Voucher)', category: 'Voucher', price: 0, qty: 1, earnsStamp: false });
+          rec.stamps = 0;
+          rec.free_waffles = 0;
+          rec.free_drinks = 0;
+          rec.waffle_claimed = false;
+          rec.card_number += 1;
+        }
+        if (drinkCount > 0) {
+          const r = applyStamps(rec.stamps, drinkCount);
+          stampsAdded = drinkCount;
+          wafflesEarned = r.wafflesEarned;
+          drinksEarned = r.drinksEarned;
+          if (r.didReset) {
+            rec.card_number += 1;
+            rec.free_waffles = 0;
+            rec.free_drinks = 0;
+            rec.waffle_claimed = false;
+          }
+          rec.stamps = r.stamps;
+          if (wafflesEarned > 0 && !rec.waffle_claimed) rec.free_waffles = 1;
+          if (drinksEarned > 0) rec.free_drinks = 1;
+        }
+        rec.lifetime_drinks += drinkCount;
+        rec.total_spent += subtotal;
+        rec.order_count += 1;
+        rec.dirty = true;
+
+        const summary = normalizedItems.map((i) => `${i.qty}x ${i.name}`).join(', ');
+        historyValues.push([rec.customer_key, 'purchase', summary, stampsAdded, subtotal, 'Cashier Admin', createdAt]);
+
+        const notes = [];
+        notes.push(stampsAdded > 0 ? `+${stampsAdded} (${rec.stamps}/10)` : '0 stamps (no drinks)');
+        if (wafflesEarned > 0) notes.push(`+${wafflesEarned} Waffle`);
+        if (drinksEarned > 0) notes.push(`+${drinksEarned} Free Drink`);
+        if (vouchersRedeemed.length) notes.push(`Used ${vouchersRedeemed.join(', ')}`);
+        cardUpdate = notes.join(' · ');
+      }
+
+      const source = e.source || 'pos';
+      const prefix = source === 'preorder' ? 'PO' : source === 'voucher' ? 'VO' : 'POS';
+      let saleId = makeOrderId(prefix);
+      while (usedSaleIds.has(saleId)) saleId = makeOrderId(prefix);
+      usedSaleIds.add(saleId);
+
+      const payMethod = subtotal === 0 && vouchersRedeemed.length ? 'Voucher' : e.pay;
+      salesValues.push([
+        saleId, source, null, rec ? rec.customer_key : null, rec ? rec.display_name : 'Walk-in Guest',
+        JSON.stringify(normalizedItems), drinkCount, foodCount, subtotal, subtotal, payMethod,
+        stampsAdded, wafflesEarned, drinksEarned, JSON.stringify(vouchersRedeemed),
+        cardUpdate, 'Cashier Admin', createdAt
+      ]);
+      for (const it of normalizedItems) {
+        saleItemsValues.push([saleId, it.id, it.name, it.category, it.qty, it.price, it.price * it.qty, it.earnsStamp ? 1 : 0]);
+      }
     }
-    res.json({ ok: true, count: entries.length, accounts: demoUsers.length });
+
+    const dirtyCusts = [...custMap.values()].filter((c) => c.dirty);
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      if (dirtyCusts.length) {
+        await conn.query(
+          `INSERT INTO customers (
+             customer_key, display_name, member_code, stamps, card_number,
+             waffle_claimed, free_waffles, free_drinks, lifetime_drinks, total_spent, order_count
+           ) VALUES ?
+           ON DUPLICATE KEY UPDATE
+             stamps = VALUES(stamps),
+             card_number = VALUES(card_number),
+             waffle_claimed = VALUES(waffle_claimed),
+             free_waffles = VALUES(free_waffles),
+             free_drinks = VALUES(free_drinks),
+             lifetime_drinks = VALUES(lifetime_drinks),
+             total_spent = VALUES(total_spent),
+             order_count = VALUES(order_count)`,
+          [dirtyCusts.map((c) => [
+            c.customer_key, c.display_name, c.member_code, c.stamps, c.card_number,
+            c.waffle_claimed ? 1 : 0, c.free_waffles, c.free_drinks, c.lifetime_drinks, c.total_spent, c.order_count
+          ])]
+        );
+      }
+      if (salesValues.length) {
+        await conn.query(
+          `INSERT INTO sales (
+             id, source, preorder_id, customer_key, customer_name, items_json,
+             drink_count, food_count, subtotal, total, payment_method,
+             stamps_added, waffles_earned, drinks_earned, vouchers_redeemed_json,
+             card_update, cashier, created_at
+           ) VALUES ?`,
+          [salesValues]
+        );
+      }
+      if (saleItemsValues.length) {
+        await conn.query(
+          `INSERT INTO sale_items (sale_id, item_id, item_name, category, qty, unit_price, line_total, earns_stamp)
+           VALUES ?`,
+          [saleItemsValues]
+        );
+      }
+      if (historyValues.length) {
+        await conn.query(
+          `INSERT INTO customer_history (customer_key, entry_type, label, qty, total, created_by, created_at)
+           VALUES ?`,
+          [historyValues]
+        );
+      }
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+
+    res.json({ ok: true, count: salesValues.length, accounts: demoUsers.length });
   } catch (err) { next(err); }
 });
 
