@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const { PUBLIC_DIR, PROOFS_IMG_DIR, CARDS_IMG_DIR } = require('./config');
+const { PUBLIC_DIR, IS_VERCEL, UPLOAD_MENU_DIR, PROOFS_IMG_DIR, CARDS_IMG_DIR } = require('./config');
 const { normalizeKey } = require('./helpers');
 const { requireRole } = require('./middleware');
 
@@ -117,7 +117,10 @@ function registerAssetRoutes(app) {
     next();
   }, express.static(CARDS_IMG_DIR, { dotfiles: 'deny', index: false }));
 
-  // Public images
+  // Public images (on Vercel, check /tmp uploads first, then bundled public/images)
+  if (IS_VERCEL) {
+    app.use('/images/menu', express.static(UPLOAD_MENU_DIR, { dotfiles: 'deny', index: false }));
+  }
   app.use('/images', express.static(path.join(PUBLIC_DIR, 'images'), { dotfiles: 'deny', index: false }));
 
   // Extracted page scripts (js/*.js)

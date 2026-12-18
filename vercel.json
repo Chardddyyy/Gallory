@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "installCommand": "npm install --omit=dev",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30,
+      "includeFiles": "{database/**,public/**,src/**,server.js}"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index.js" }
+  ]
+}

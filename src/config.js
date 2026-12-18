@@ -20,16 +20,22 @@ const DB_CONFIG = {
   ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {})
 };
 
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const TMP_UPLOAD_ROOT = '/tmp/gallory';
 const COOKIE_NAME = 'gallory_session';
 const TOTAL_CHAIRS = 24;
 const STARTED_AT = Date.now();
 const MENU_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'menu');
+const UPLOAD_MENU_DIR = IS_VERCEL ? path.join(TMP_UPLOAD_ROOT, 'menu') : MENU_IMG_DIR;
 const CAROUSEL_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'carousel');
 const HERO_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'hero');
-const CARDS_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'cards');
-const PROOFS_IMG_DIR = path.join(PUBLIC_DIR, 'images', 'proofs');
+const CARDS_IMG_DIR = IS_VERCEL ? path.join(TMP_UPLOAD_ROOT, 'cards') : path.join(PUBLIC_DIR, 'images', 'cards');
+const PROOFS_IMG_DIR = IS_VERCEL ? path.join(TMP_UPLOAD_ROOT, 'proofs') : path.join(PUBLIC_DIR, 'images', 'proofs');
 
-[MENU_IMG_DIR, CAROUSEL_IMG_DIR, HERO_IMG_DIR, CARDS_IMG_DIR, PROOFS_IMG_DIR].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
+const WRITABLE_DIRS = IS_VERCEL
+  ? [UPLOAD_MENU_DIR, CARDS_IMG_DIR, PROOFS_IMG_DIR]
+  : [MENU_IMG_DIR, CAROUSEL_IMG_DIR, HERO_IMG_DIR, CARDS_IMG_DIR, PROOFS_IMG_DIR];
+WRITABLE_DIRS.forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -51,7 +57,7 @@ const uploadProof = multer({
 
 const upload = multer({
   storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, MENU_IMG_DIR),
+    destination: (_req, _file, cb) => cb(null, UPLOAD_MENU_DIR),
     filename: (_req, file, cb) => {
       const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
       const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
@@ -99,12 +105,14 @@ module.exports = {
   ROOT_DIR,
   PUBLIC_DIR,
   SCHEMA_PATH,
+  IS_VERCEL,
   PORT,
   DB_CONFIG,
   COOKIE_NAME,
   TOTAL_CHAIRS,
   STARTED_AT,
   MENU_IMG_DIR,
+  UPLOAD_MENU_DIR,
   CAROUSEL_IMG_DIR,
   HERO_IMG_DIR,
   CARDS_IMG_DIR,

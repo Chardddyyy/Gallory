@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const ExcelJS = require('exceljs');
-const { PUBLIC_DIR, INITIAL_MENU, INITIAL_USERS, upload } = require('../config');
+const { PUBLIC_DIR, UPLOAD_MENU_DIR, INITIAL_MENU, INITIAL_USERS, upload } = require('../config');
 const {
   normalizeKey, slugifyId, parseJsonCol, hashPassword,
   formatMenuRow, formatCustomerRow, formatSaleRow
@@ -77,8 +77,10 @@ router.put('/api/superadmin/menu/:id', requireRole('superadmin'), upload.single(
     if (req.file) {
       // Remove previous uploaded file if it lived in images/menu/
       if (imageUrl.startsWith('images/menu/')) {
-        const oldPath = path.join(PUBLIC_DIR, imageUrl);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+        for (const base of [UPLOAD_MENU_DIR, path.join(PUBLIC_DIR, 'images', 'menu')]) {
+          const oldPath = path.join(base, path.basename(imageUrl));
+          try { if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath); } catch {}
+        }
       }
       imageUrl = `images/menu/${req.file.filename}`;
     }
@@ -104,8 +106,10 @@ router.delete('/api/superadmin/menu/:id', requireRole('superadmin'), async (req,
     const img = rows[0].image_url || '';
     await pool.query('DELETE FROM menu_items WHERE id = ?', [req.params.id]);
     if (img.startsWith('images/menu/')) {
-      const full = path.join(PUBLIC_DIR, img);
-      if (fs.existsSync(full)) fs.unlinkSync(full);
+      for (const base of [UPLOAD_MENU_DIR, path.join(PUBLIC_DIR, 'images', 'menu')]) {
+        const full = path.join(base, path.basename(img));
+        try { if (fs.existsSync(full)) fs.unlinkSync(full); } catch {}
+      }
     }
     res.json({ ok: true });
   } catch (err) { next(err); }

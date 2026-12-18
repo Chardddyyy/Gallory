@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const mysql = require('mysql2/promise');
-const { PUBLIC_DIR, SCHEMA_PATH, DB_CONFIG, INITIAL_MENU, INITIAL_USERS } = require('./config');
+const { PUBLIC_DIR, IS_VERCEL, SCHEMA_PATH, DB_CONFIG, INITIAL_MENU, INITIAL_USERS } = require('./config');
 const { normalizeKey, generateMemberCode, hashPassword } = require('./helpers');
 
 let _pool = null;
@@ -55,7 +55,7 @@ async function initDatabase() {
     ...DB_CONFIG,
     database: safeDb,
     waitForConnections: true,
-    connectionLimit: 10
+    connectionLimit: IS_VERCEL ? 3 : 10
   });
 
   // Safe migrations for existing gallory_naic tables
@@ -83,13 +83,15 @@ async function initDatabase() {
   // Drop old staff_users if unused? Keep harmlessly or drop to avoid confusion in phpMyAdmin.
   await pool.query('DROP TABLE IF EXISTS staff_users');
 
-  // Clear image_url pointing to deleted old files
-  const [allMenu] = await pool.query('SELECT id, image_url FROM menu_items');
-  for (const m of allMenu) {
-    if (m.image_url) {
-      const fullPath = path.join(PUBLIC_DIR, m.image_url.replace(/^\//, ''));
-      if (!fs.existsSync(fullPath)) {
-        await pool.query("UPDATE menu_items SET image_url = '' WHERE id = ?", [m.id]);
+  // Clear image_url pointing to deleted old files (skip on Vercel ephemeral filesystem)
+  if (!IS_VERCEL) {
+    const [allMenu] = await pool.query('SELECT id, image_url FROM menu_items');
+    for (const m of allMenu) {
+      if (m.image_url) {
+        const fullPath = path.join(PUBLIC_DIR, m.image_url.replace(/^\//, ''));
+        if (!fs.existsSync(fullPath)) {
+          await pool.query("UPDATE menu_items SET image_url = '' WHERE id = ?", [m.id]);
+        }
       }
     }
   }
