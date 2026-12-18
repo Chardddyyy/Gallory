@@ -446,30 +446,75 @@ router.get('/api/superadmin/export', requireRole('superadmin'), async (req, res,
 
 router.post('/api/superadmin/seed', requireRole('superadmin'), async (_req, res, next) => {
   try {
+    // 1. Seed realistic demo accounts (all @gmail.com, idempotent via INSERT IGNORE)
+    const demoUsers = [
+      ['Camille Dizon', 'camille@gmail.com', 'password123', 'customer', 'approved'],
+      ['Paolo Santos', 'paolo@gmail.com', 'password123', 'customer', 'approved'],
+      ['Sofia Mendoza', 'sofia@gmail.com', 'password123', 'customer', 'approved'],
+      ['Daniel Villanueva', 'daniel@gmail.com', 'password123', 'customer', 'approved'],
+      ['Hannah Bautista', 'hannah@gmail.com', 'password123', 'customer', 'approved'],
+      ['Joshua Aquino', 'joshua@gmail.com', 'password123', 'customer', 'approved'],
+      ['Katrina Ramos', 'katrina@gmail.com', 'password123', 'customer', 'approved'],
+      ['Mark Lim', 'mark@gmail.com', 'password123', 'customer', 'approved'],
+      ['Barista Lea', 'lea@gmail.com', 'password123', 'admin', 'approved'],
+      ['Bianca Cruz', 'bianca@gmail.com', 'password123', 'customer', 'pending'],
+      ['Carlo Reyes', 'carlo@gmail.com', 'password123', 'customer', 'pending'],
+      ['Miguel Torres', 'miguel@gmail.com', 'password123', 'admin', 'pending']
+    ];
+    for (const [fullName, email, password, role, status] of demoUsers) {
+      const { salt, hash } = hashPassword(password);
+      const cKey = role === 'customer' ? normalizeKey(fullName) : null;
+      await pool.query(
+        `INSERT IGNORE INTO users (full_name, email, password_salt, password_hash, role, status, approved_by, customer_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [fullName, email, salt, hash, role, status, status === 'approved' ? 'Super Admin' : null, cKey]
+      );
+      if (cKey && status === 'approved') {
+        await ensureCustomer(pool, fullName, cKey);
+      }
+    }
+
+    // 2. Seed realistic sales spread across the past 7 days
     const now = Date.now();
     const hour = 3600 * 1000;
     const day = 24 * hour;
     const entries = [
-      { offset: -3 * day + 2 * hour, name: 'Camille Dizon', items: [{ id: 'spanish-latte', qty: 2 }, { id: 'beef-tapsilog', qty: 1 }], pay: 'GCash', source: 'pos' },
-      { offset: -2 * day + 4 * hour, name: '', items: [{ id: 'americano', qty: 1 }, { id: 'crispy-fries', qty: 1 }], pay: 'Cash', source: 'pos' },
-      { offset: -2 * day + 6 * hour, name: 'Paolo Santos', items: [{ id: 'matcha-latte', qty: 1 }, { id: 'cookies-frappe', qty: 2 }, { id: 'cookies-waffle', qty: 1 }], pay: 'Card', source: 'preorder' },
+      { offset: -6 * day + 2 * hour, name: 'Sofia Mendoza', items: [{ id: 'spanish-latte', qty: 3 }, { id: 'baked-lasagna', qty: 1 }], pay: 'GCash', source: 'pos' },
+      { offset: -6 * day + 5 * hour, name: '', items: [{ id: 'americano', qty: 2 }, { id: 'crispy-fries', qty: 1 }], pay: 'Cash', source: 'pos' },
+      { offset: -5 * day + 1 * hour, name: 'Sofia Mendoza', items: [{ id: 'biscoff-frappe', qty: 4 }, { id: 'katsu-alfredo', qty: 1 }], pay: 'GCash', source: 'pos' },
+      { offset: -5 * day + 4 * hour, name: 'Daniel Villanueva', items: [{ id: 'matcha-latte', qty: 5 }, { id: 'beef-tapsilog', qty: 2 }], pay: 'Card', source: 'pos' },
+      { offset: -4 * day + 2 * hour, name: 'Camille Dizon', items: [{ id: 'spanish-latte', qty: 2 }, { id: 'beef-tapsilog', qty: 1 }], pay: 'GCash', source: 'pos' },
+      { offset: -4 * day + 6 * hour, name: 'Hannah Bautista', items: [{ id: 'caramel-macchiato', qty: 3 }, { id: 'classic-waffle', qty: 2 }], pay: 'GCash', source: 'preorder' },
+      { offset: -3 * day + 1 * hour, name: 'Daniel Villanueva', items: [{ id: 'cold-brew', qty: 5 }, { id: 'katsu-curry', qty: 1 }], pay: 'Cash', source: 'pos' },
+      { offset: -3 * day + 3 * hour, name: 'Paolo Santos', items: [{ id: 'matcha-latte', qty: 1 }, { id: 'cookies-frappe', qty: 2 }, { id: 'cookies-waffle', qty: 1 }], pay: 'Card', source: 'preorder' },
+      { offset: -3 * day + 5 * hour, name: '', items: [{ id: 'espresso', qty: 1 }, { id: 'clubhouse-sandwich', qty: 1 }], pay: 'Cash', source: 'pos' },
+      { offset: -2 * day + 1 * hour, name: 'Sofia Mendoza', items: [{ id: 'oat-flat-white', qty: 3 }, { id: 'quesadilla', qty: 1 }], pay: 'GCash', source: 'pos' },
+      { offset: -2 * day + 4 * hour, name: 'Joshua Aquino', items: [{ id: 'biscoff-frappe', qty: 2 }, { id: 'jjajangmyeon', qty: 1 }], pay: 'Cash', source: 'pos' },
+      { offset: -2 * day + 6 * hour, name: 'Katrina Ramos', items: [{ id: 'caffe-latte', qty: 2 }, { id: 'bibimbap', qty: 1 }], pay: 'GCash', source: 'pos' },
       { offset: -1 * day + 1 * hour, name: 'Camille Dizon', items: [{ id: 'biscoff-frappe', qty: 3 }, { id: 'quesadilla', qty: 1 }], pay: 'GCash', source: 'pos' },
-      { offset: -1 * day + 5 * hour, name: 'Tricia Navarro', items: [{ id: 'cold-brew', qty: 2 }, { id: 'jjajangmyeon', qty: 1 }, { id: 'bibimbap', qty: 1 }], pay: 'Cash', source: 'preorder' },
-      { offset: -4 * hour, name: 'Paolo Santos', items: [{ id: 'caramel-macchiato', qty: 2 }, { id: 'bacon-burger', qty: 1 }], pay: 'GCash', source: 'pos' },
-      { offset: -2 * hour, name: '', items: [{ id: 'caffe-latte', qty: 1 }, { id: 'katsu-karekare', qty: 1 }], pay: 'Cash', source: 'pos' },
-      { offset: -1 * hour, name: 'Sample Customer', items: [{ id: 'oat-flat-white', qty: 1 }, { id: 'beef-mushroom', qty: 1 }], pay: 'Card', source: 'preorder' }
+      { offset: -1 * day + 3 * hour, name: 'Mark Lim', items: [{ id: 'cold-brew', qty: 2 }, { id: 'bacon-burger', qty: 1 }], pay: 'Card', source: 'pos' },
+      { offset: -1 * day + 5 * hour, name: 'Hannah Bautista', items: [{ id: 'spanish-latte', qty: 3 }, { id: 'katsu-karekare', qty: 1 }], pay: 'Cash', source: 'preorder' },
+      { offset: -1 * day + 7 * hour, name: '', items: [{ id: 'americano', qty: 2 }, { id: 'classic-waffle', qty: 1 }], pay: 'Cash', source: 'pos' },
+      { offset: -6 * hour, name: 'Paolo Santos', items: [{ id: 'caramel-macchiato', qty: 3 }, { id: 'bacon-burger', qty: 1 }], pay: 'GCash', source: 'pos' },
+      { offset: -5 * hour, name: 'Sample Customer', items: [{ id: 'spanish-latte', qty: 3 }, { id: 'beef-mushroom', qty: 1 }], pay: 'GCash', source: 'pos' },
+      { offset: -4 * hour, name: 'Daniel Villanueva', items: [{ id: 'baked-lasagna', qty: 1 }], pay: 'Cash', source: 'pos', redeemDrink: true },
+      { offset: -3 * hour, name: 'Camille Dizon', items: [{ id: 'cookies-frappe', qty: 1 }], pay: 'GCash', source: 'pos', redeemWaffle: true },
+      { offset: -2 * hour, name: '', items: [{ id: 'caffe-latte', qty: 2 }, { id: 'katsu-karekare', qty: 1 }], pay: 'Cash', source: 'pos' },
+      { offset: -1 * hour, name: 'Sample Customer', items: [{ id: 'oat-flat-white', qty: 2 }, { id: 'crispy-fries', qty: 1 }], pay: 'Card', source: 'preorder' }
     ];
     for (const e of entries) {
       await executeCompleteSale({
         customerName: e.name,
         items: e.items,
         paymentMethod: e.pay,
+        redeemWaffle: Boolean(e.redeemWaffle),
+        redeemDrink: Boolean(e.redeemDrink),
         sourceOverride: e.source,
         cashier: 'Cashier Admin',
         createdAtOverride: new Date(now + e.offset)
       });
     }
-    res.json({ ok: true, count: entries.length });
+    res.json({ ok: true, count: entries.length, accounts: demoUsers.length });
   } catch (err) { next(err); }
 });
 
