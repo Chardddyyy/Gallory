@@ -11,18 +11,27 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const SCHEMA_PATH = path.join(ROOT_DIR, 'database', 'schema.sql');
 
 const PORT = Number(process.env.PORT || 3000);
+function cleanEnv(val) {
+  const s = String(val == null ? '' : val).trim();
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    return s.slice(1, -1).trim();
+  }
+  return s;
+}
+
 let parsedUrl = null;
-const rawDbUrl = String(process.env.DATABASE_URL || process.env.MYSQL_URL || '').trim();
+const rawDbUrl = cleanEnv(process.env.DATABASE_URL || process.env.MYSQL_URL);
 if (rawDbUrl && /^mysql2?:\/\//i.test(rawDbUrl)) {
   try { parsedUrl = new URL(rawDbUrl); } catch {}
 }
 
-const dbHost = String(process.env.DB_HOST || (parsedUrl && parsedUrl.hostname) || '127.0.0.1').trim();
-const dbPort = Number(String(process.env.DB_PORT || (parsedUrl && parsedUrl.port) || 3307).trim());
-const dbUser = String(process.env.DB_USER || (parsedUrl && decodeURIComponent(parsedUrl.username)) || 'root').trim();
-const dbPassword = String(process.env.DB_PASSWORD ?? (parsedUrl ? decodeURIComponent(parsedUrl.password) : '')).trim();
+const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+const dbHost = cleanEnv(process.env.DB_HOST) || (parsedUrl && parsedUrl.hostname) || '127.0.0.1';
+const dbPort = Number(cleanEnv(process.env.DB_PORT) || (parsedUrl && parsedUrl.port) || 3307);
+const dbUser = cleanEnv(process.env.DB_USER) || (parsedUrl && safeDecode(parsedUrl.username)) || 'root';
+const dbPassword = cleanEnv(process.env.DB_PASSWORD) || (parsedUrl && safeDecode(parsedUrl.password)) || '';
 const dbNameFromUrl = parsedUrl ? parsedUrl.pathname.replace(/^\//, '').trim() : '';
-const dbName = String(process.env.DB_NAME || dbNameFromUrl || 'gallory_naic').trim();
+const dbName = cleanEnv(process.env.DB_NAME) || dbNameFromUrl || 'gallory_naic';
 const needsSsl = String(process.env.DB_SSL || '').trim().toLowerCase() === 'true'
   || /\.tidbcloud\.com$/i.test(dbHost)
   || /\.aivencloud\.com$/i.test(dbHost);
