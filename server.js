@@ -26,7 +26,7 @@ if (IS_VERCEL) {
     if (req.path === '/api/gallery' || (!req.path.startsWith('/api/') && !['/customer', '/customer.html', '/admin', '/admin.html', '/superadmin', '/superadmin.html', '/js/customer.js', '/js/admin.js', '/js/superadmin.js'].includes(req.path) && !req.path.startsWith('/images/proofs') && !req.path.startsWith('/images/cards'))) {
       return next();
     }
-    if (IS_VERCEL && !process.env.DB_HOST) {
+    if (IS_VERCEL && !process.env.DB_HOST && !process.env.DATABASE_URL && !process.env.MYSQL_URL) {
       return res.status(503).json({
         ok: false,
         error: 'Database not configured. Add DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, and DB_SSL=true in Vercel Settings > Environment Variables (Production), then Redeploy.'
@@ -42,7 +42,7 @@ if (IS_VERCEL) {
       console.error('Vercel DB init error:', err && err.code, err && err.message);
       let msg = `Database unavailable: ${err.code || err.message}`;
       if (err && err.code === 'ER_ACCESS_DENIED_ERROR') {
-        msg = 'ER_ACCESS_DENIED_ERROR: Check DB_USER (must include prefix, e.g. 2uY7ubZ2Av8aB9y.root) and DB_PASSWORD (re-generate in TiDB Cloud, no angle brackets) in Vercel Environment Variables, then Redeploy.';
+        msg = `ER_ACCESS_DENIED_ERROR (${err.sqlMessage || err.message}) — Verify DB_USER, DB_PASSWORD (re-generate in TiDB Cloud), and DB_NAME=gallory_naic in Vercel, then Redeploy.`;
       } else if (err && err.code === 'INVALID_DB_NAME') {
         msg = err.message;
       }

@@ -11,16 +11,30 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const SCHEMA_PATH = path.join(ROOT_DIR, 'database', 'schema.sql');
 
 const PORT = Number(process.env.PORT || 3000);
+let parsedUrl = null;
+const rawDbUrl = String(process.env.DATABASE_URL || process.env.MYSQL_URL || '').trim();
+if (rawDbUrl && /^mysql2?:\/\//i.test(rawDbUrl)) {
+  try { parsedUrl = new URL(rawDbUrl); } catch {}
+}
+
+const dbHost = String(process.env.DB_HOST || (parsedUrl && parsedUrl.hostname) || '127.0.0.1').trim();
+const dbPort = Number(String(process.env.DB_PORT || (parsedUrl && parsedUrl.port) || 3307).trim());
+const dbUser = String(process.env.DB_USER || (parsedUrl && decodeURIComponent(parsedUrl.username)) || 'root').trim();
+const dbPassword = String(process.env.DB_PASSWORD ?? (parsedUrl ? decodeURIComponent(parsedUrl.password) : '')).trim();
+const dbNameFromUrl = parsedUrl ? parsedUrl.pathname.replace(/^\//, '').trim() : '';
+const dbName = String(process.env.DB_NAME || dbNameFromUrl || 'gallory_naic').trim();
+const needsSsl = String(process.env.DB_SSL || '').trim().toLowerCase() === 'true'
+  || /\.tidbcloud\.com$/i.test(dbHost)
+  || /\.aivencloud\.com$/i.test(dbHost);
+
 const DB_CONFIG = {
-  host: String(process.env.DB_HOST || '127.0.0.1').trim(),
-  port: Number(String(process.env.DB_PORT || 3307).trim()),
-  user: String(process.env.DB_USER || 'root').trim(),
-  password: String(process.env.DB_PASSWORD || '').trim(),
-  database: String(process.env.DB_NAME || 'gallory_naic').trim(),
+  host: dbHost,
+  port: dbPort,
+  user: dbUser,
+  password: dbPassword,
+  database: dbName,
   connectTimeout: 8000,
-  ...(String(process.env.DB_SSL || '').trim().toLowerCase() === 'true'
-    ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: false } }
-    : {})
+  ...(needsSsl ? { ssl: { minVersion: 'TLSv1.2', servername: dbHost, rejectUnauthorized: /\.tidbcloud\.com$/i.test(dbHost) } } : {})
 };
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
