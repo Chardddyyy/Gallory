@@ -2,7 +2,7 @@
 
 const os = require('os');
 const express = require('express');
-const { PORT } = require('./src/config');
+const { PORT, IS_VERCEL } = require('./src/config');
 const { initDatabase } = require('./src/db');
 const { corsMiddleware, securityHeaders, loadSession } = require('./src/middleware');
 const { registerAssetRoutes } = require('./src/assets');
@@ -20,6 +20,27 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '5mb' }));
 app.use(corsMiddleware);
 app.use(securityHeaders);
+if (IS_VERCEL) {
+  let dbInitPromise = null;
+  app.use((req, res, next) => {
+    if (!req.path.startsWith('/api/') && !['/customer', '/customer.html', '/admin', '/admin.html', '/superadmin', '/superadmin.html', '/js/customer.js', '/js/admin.js', '/js/superadmin.js'].includes(req.path) && !req.path.startsWith('/images/proofs') && !req.path.startsWith('/images/cards')) {
+      return next();
+    }
+    if (!dbInitPromise) {
+      dbInitPromise = initDatabase().catch((err) => {
+        dbInitPromise = null;
+        throw err;
+      });
+    }
+    dbInitPromise.then(() => next()).catch((err) => {
+      console.error('Vercel DB init error:', err && err.code, err && err.message);
+      if (req.path.startsWith('/api/')) {
+        return res.status(503).json({ ok: false, error: `Database unavailable: ${err.code || err.message}` });
+      }
+      return res.status(503).type('text/plain').send(`Database unavailable (${err.code || 'connection error'}). Check DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME/DB_SSL in Vercel Environment Variables.`);
+    });
+  });
+}
 app.use(loadSession);
 
 // API routes

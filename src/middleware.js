@@ -10,6 +10,7 @@ async function loadSession(req, _res, next) {
     const cookies = parseCookies(req);
     const token = cookies[COOKIE_NAME];
     if (!token) return next();
+    if (!pool.isReady()) return next();
     const [rows] = await pool.query(
       `SELECT s.*, u.status AS user_status
        FROM sessions s

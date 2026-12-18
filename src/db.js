@@ -9,6 +9,7 @@ const { normalizeKey, generateMemberCode, hashPassword } = require('./helpers');
 
 let _pool = null;
 const pool = {
+  isReady: () => Boolean(_pool),
   query: (...args) => _pool.query(...args),
   getConnection: (...args) => _pool.getConnection(...args)
 };

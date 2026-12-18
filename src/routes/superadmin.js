@@ -3,7 +3,6 @@
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const ExcelJS = require('exceljs');
 const { PUBLIC_DIR, UPLOAD_MENU_DIR, INITIAL_MENU, INITIAL_USERS, upload } = require('../config');
 const {
   normalizeKey, slugifyId, parseJsonCol, hashPassword,
@@ -231,6 +230,7 @@ router.get('/api/superadmin/dashboard', requireRole('superadmin'), async (req, r
 // Export all dashboard data as a multi-sheet Excel (.xlsx) workbook
 router.get('/api/superadmin/export', requireRole('superadmin'), async (req, res, next) => {
   try {
+    const ExcelJS = require('exceljs');
     const range = String(req.query.range || 'all');
     let where = '';
     if (range === 'today') where = 'WHERE DATE(created_at) = CURDATE()';
